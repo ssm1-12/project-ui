@@ -1,0 +1,52 @@
+@layer fusion-base, fusion-theme, fusion-utilities;
+@import "tailwindcss/theme.css" layer(fusion-theme) prefix(fu);
+@import "tailwindcss/utilities.css" layer(fusion-utilities) prefix(fu) source(none);
+@import "./tokens.css";
+@import "./templates.css";
+@source "../ui";
+
+@custom-variant dark (&:where(.fusion-ui[data-theme="dark"] *));
+@theme inline {
+  --font-sans: var(--fusion-font);
+  --font-heading: var(--fusion-font);
+  --color-primary: var(--fusion-yellow);
+  --color-primary-foreground: var(--fusion-ink);
+  --color-foreground: var(--fusion-ink);
+  --color-card: var(--fusion-surface);
+  --color-card-foreground: var(--fusion-ink);
+  --color-muted: var(--fusion-canvas);
+  --color-muted-foreground: var(--fusion-muted);
+  --color-secondary: var(--fusion-field-line);
+  --color-secondary-foreground: var(--fusion-ink);
+  --color-input: var(--fusion-border);
+  --color-ring: var(--fusion-focus);
+  --color-destructive: var(--fusion-red);
+  --color-border: var(--fusion-border);
+  --radius-lg: var(--fusion-control-radius);
+  --radius-xl: var(--fusion-radius);
+}
+
+@layer fusion-base {
+  :where(.fusion-ui) { font: 14px/1.5 var(--fusion-font); color: var(--fusion-ink); }
+  :where(.fusion-ui, .fusion-ui *, .fusion-ui *::before, .fusion-ui *::after) { box-sizing: border-box; }
+  :where(.fusion-ui) :where(h2,h3,p,ul,figure) { margin: 0; }
+  :where(.fusion-ui) :where(button, input, select, textarea) { font: inherit; color: inherit; }
+  :where(.fusion-ui) :where(button) { background-color: transparent; }
+  :where(.fusion-ui) :where(button, input, select, textarea, th, td, tr) { border: 0 solid var(--fusion-border); }
+  :where(.fusion-ui) :where(button, select, input[type=checkbox]) { cursor: pointer; }
+  :where(.fusion-ui) :where(button, input, select, textarea):disabled { cursor: default; }
+}
+.fusion-ui :is(button,a,select,input,textarea,[tabindex="0"]):focus-visible { outline: 2px solid var(--fusion-focus); outline-offset: 3px; }
+.fusion-ui [data-slot=button][data-variant=link] { color: var(--fusion-link); text-decoration: underline; text-underline-offset: 2px; }
+.fusion-ui [data-slot=button][data-variant=add], .fusion-ui [data-slot=button][data-variant=destructive] { background: var(--fusion-red); color: #fff; }
+.fusion-ui [data-slot=button]:disabled { opacity: .55; }
+.fusion-ui select {
+  min-height: 33px; max-width: 100%; padding: 4px 26px 4px 10px; background-color: var(--fusion-surface);
+  border: 1px solid var(--fusion-border); border-radius: var(--fusion-control-radius);
+}
+.fusion-ui select:disabled { background: var(--fusion-field); color: var(--fusion-muted); }
+.fusion-ui select[aria-invalid=true] { border-color: var(--fusion-red); }
+.fusion-ui [data-textarea-grid] textarea[data-slot=textarea] { max-width: 100%; min-width: 0; resize: both; }
+@media (prefers-reduced-motion: reduce) {
+  .fusion-ui *, .fusion-ui *::before, .fusion-ui *::after { animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+}

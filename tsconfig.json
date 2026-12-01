@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@project-fusion/ui": [
+        "./src/index.ts"
+      ],
+      "@project-fusion/ui/styles.css": [
+        "./src/styles/index.css"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "showcase",
+    "vite*.ts",
+    "examples"
+  ]
+}

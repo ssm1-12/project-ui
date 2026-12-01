@@ -1,0 +1,34 @@
+.fusion-ui {
+  --fusion-font: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  --fusion-yellow: #fbce07;
+  --fusion-brand-ink: #1b1b1b;
+  --fusion-ink: #1f2329;
+  --fusion-red: #d22630;
+  --fusion-link: #145bb7;
+  --fusion-cream: #fff7d9;
+  --fusion-canvas: #f4f5f7;
+  --fusion-field: #fafafb;
+  --fusion-field-line: #efefef;
+  --fusion-surface: #fff;
+  --fusion-border: #e7e8ec;
+  --fusion-muted: #585e68;
+  --fusion-focus: #1264ac;
+  --fusion-light-gray: #75808d;
+  --fusion-light-yellow: #f0ae00;
+  --fusion-light-green: #178a50;
+  --fusion-light-blue: #2563eb;
+  --fusion-light-red: #e31b23;
+  --fusion-item-track: #168b56;
+  --fusion-item-attention: #eda300;
+  --fusion-item-pause: #e51b23;
+  --fusion-item-complete: #418bc4;
+  --fusion-item-stopped: #8b9aa7;
+  --fusion-gate-root-border: #a36c00;
+  --fusion-gate-child-border: #d5bb79;
+  --fusion-control-radius: 10px;
+  --fusion-radius: 12px;
+  --fusion-radius-md: calc(var(--fusion-radius) * 0.8);
+  --fusion-pill-radius: 22px;
+  --fusion-panel-shadow: 0 1px 2px #1b1b1b0a, 0 4px 16px #1b1b1b0c;
+  --fusion-dialog-shadow: 0 14px 56px #14192033;
+}
