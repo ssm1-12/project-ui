@@ -1,0 +1,132 @@
+.grove {
+  container: grove / inline-size;
+  --grove-dark: #273e32;
+  --grove-rule: #e3e0d6;
+  background: #faf9f4;
+  color: var(--grove-dark);
+  line-height: 1.5;
+  font-size: 14px;
+}
+.grove button, .grove-bar, .grove-sign, .grove-saved:not([hidden]), .grove-saved > div,
+.grove-actions, .grove-colors, .grove-options {
+  display: flex; align-items: center; gap: 8px;
+}
+.grove button {
+  border: 1px solid transparent; justify-content: center; min-height: 36px;
+  padding: 6px 12px; border-radius: 9px; font-weight: 550; font-size: 13px;
+  white-space: nowrap;
+}
+.grove button:focus-visible { outline: 2px solid #1b5a8d; outline-offset: 2px; }
+.grove svg { display: block; flex-shrink: 0; }
+.grove-mascot, .grove-product { width: 100%; height: 100%; }
+.grove-bar {
+  justify-content: space-between; min-height: 62px; background: #fffefb;
+  padding: 10px clamp(14px, 3cqi, 46px); border-bottom: 1px solid var(--grove-rule);
+}
+.grove-sign { font-weight: 750; letter-spacing: -.04em; font-size: 22px; }
+.grove-sign > span {
+  padding-left: 14px; margin-left: 6px; border-left: 1px solid #d1cec3; font-size: 15px;
+  font-weight: 530; line-height: 1.25; color: #515b52; letter-spacing: .03em;
+}
+.grove-bar button, .grove-saved { background: #f3f1e9; }
+.grove-bar button[aria-expanded=true], .grove-bar button:hover { background: var(--grove-dark); color: white; }
+.grove-bar b { font-size: 12px; font-variant-numeric: tabular-nums; }
+.grove-saved {
+  padding: 14px 3cqi; flex-wrap: wrap; font-size: 13px; border-bottom: 1px solid var(--grove-rule);
+  max-height: 176px; overflow-y: auto; scroll-padding-block: 6px;
+}
+.grove-saved > div { background: white; border-radius: 10px; gap: 0; }
+.grove-saved button { padding: 4px 8px; font-size: 12px; }
+.grove-saved button[aria-pressed=true], .grove-saved button:hover { background: #e0e9db; }
+.grove-saved .grove-mascot { width: 28px; height: 28px; }
+.grove-canvas { padding: clamp(14px, 2.1cqi, 30px) clamp(14px, 3cqi, 46px); }
+.grove-hero {
+  display: grid; grid-template-columns: 1fr 1fr; position: relative; isolation: isolate;
+  background: linear-gradient(106deg, #ffffff36, transparent), var(--grove-paper);
+  border: 1px solid color-mix(in srgb, var(--grove-ink) 20%, var(--grove-paper));
+  border-radius: 18px; overflow: hidden;
+}
+.grove-studio { padding: clamp(30px, 3.6cqi, 54px) 0 clamp(30px, 3.6cqi, 54px) 5cqi; align-self: center; }
+.grove-eyebrow { font: 650 12px/1.4 var(--lab-mono, monospace); letter-spacing: .11em; color: var(--grove-ink); }
+.grove-studio h2 {
+  margin: 10px 0 24px; font-size: clamp(39px, 5cqi, 74px); letter-spacing: -.06em;
+  line-height: 1.2; font-weight: 780; white-space: nowrap;
+}
+.grove-studio h2 em { color: var(--grove-ink); font-style: normal; margin-left: .06em; }
+.grove-options button, .grove-actions button, .grove-back {
+  border: 1px solid #44392b27; background: #ffffffa1; color: var(--grove-dark);
+}
+.grove-options button { gap: 5px; padding: 4px 11px 4px 6px; }
+.grove-options .grove-mascot { width: 34px; height: 34px; }
+.grove-options button[aria-pressed=true], .grove-scenes button[aria-pressed=true] {
+  border-color: var(--grove-ink); box-shadow: inset 0 0 0 1px var(--grove-ink);
+}
+.grove-options button[aria-pressed=true] { background: white; color: var(--grove-ink); }
+.grove button:hover { border-color: var(--grove-ink); }
+.grove-colors { margin: 16px 0 24px; gap: 5px; }
+.grove-colors > span { font-size: 13px; margin-left: 7px; font-weight: 550; }
+.grove-colors button { border-radius: 50%; width: 36px; padding: 3px; }
+.grove-colors button[aria-pressed=true] { border-color: currentColor; }
+.grove-colors button span {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #201b1810; color: #182d27;
+}
+.grove-actions button { min-height: 42px; padding: 8px 17px; font-size: 14px; }
+.grove-actions button:first-child { background: var(--grove-dark); color: white; border-color: transparent; }
+.grove-actions button:first-child:hover { background: #395942; }
+.grove-stage { position: relative; min-width: 0; display: grid; place-items: center; }
+.grove-orbit, .grove-glints, .grove-visual { position: absolute; pointer-events: none; }
+.grove-orbit {
+  z-index: -1; aspect-ratio: 1; width: min(38cqi, 460px); border-radius: 50%;
+  background: linear-gradient(155deg, var(--grove-sun) 20%, color-mix(in srgb, var(--grove-sun), white 40%));
+}
+.grove-orbit::before, .grove-orbit::after {
+  content: ""; position: absolute; inset: -13%; border-radius: 50%; border: 1px solid var(--grove-ink); opacity: .17;
+}
+.grove-orbit::after { inset: -22%; border-style: dashed; }
+.grove-glints { width: min(100%, 540px); height: 100%; color: var(--grove-ink); opacity: .8; }
+.grove-visual { height: 98%; width: 87%; filter: drop-shadow(0 8px 6px #63301824); }
+.grove-stage .grove-back {
+  position: absolute; right: 12px; bottom: 12px; background: #fffef8; border-color: #49321b27; font-size: 12px;
+}
+.grove-canvas h3 { font-size: 18px; letter-spacing: -.02em; margin: clamp(17px, 2cqi, 26px) 0 10px; font-weight: 650; }
+.grove-scenes { display: grid; gap: 1.45cqi; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.grove-scenes button {
+  border: 1px solid #54412e15; justify-content: flex-start; background: #f5ead7;
+  border-radius: 12px; padding: 6px 2cqi; font-size: clamp(14px, 1.5cqi, 19px); gap: 1.35cqi;
+}
+.grove-scenes button:nth-child(2) { background: #dfece5; }
+.grove-scenes button:nth-child(3) { background: #f6e3d9; }
+.grove-scenes .grove-product { width: min(10cqi, 130px); height: auto; filter: drop-shadow(0 4px 4px #52351720); }
+.grove-scenes button > svg:last-child { margin-left: auto; }
+
+@container grove (max-width: 780px) {
+  .grove-studio { padding-left: 3cqi; }
+  .grove-options button { padding: 4px; gap: 2px; font-size: 12px; }
+  .grove-actions button { padding-inline: 11px; font-size: 13px; }
+  .grove-scenes button { padding-inline: 1.5cqi; }
+}
+@container grove (max-width: 660px) {
+  .grove-hero { grid-template-columns: 1fr; }
+  .grove-stage { grid-row: 1; height: clamp(194px, 51cqi, 270px); margin-top: 8px; }
+  .grove-visual { height: 100%; }
+  .grove-orbit { width: clamp(194px, 51cqi, 270px); }
+  .grove-studio { text-align: center; padding: 8px 6px 22px; }
+  .grove-eyebrow { display: none; }
+  .grove-studio h2 { font-size: clamp(29px, 7cqi, 37px); margin: 0 0 13px; }
+  .grove-options, .grove-colors, .grove-actions { justify-content: center; }
+  .grove-colors { margin: 13px 0 15px; }
+  .grove-scenes button { flex-direction: column; padding: 6px 2px 10px; gap: 3px; font-size: 13px; }
+  .grove-scenes .grove-product { width: min(22cqi, 110px); }
+  .grove-scenes button > svg:last-child { display: none; }
+  .grove .grove-back { min-height: 32px; bottom: 0; right: 8px; padding: 5px; }
+}
+@container grove (max-width: 380px) {
+  .grove-bar { padding: 8px 10px; gap: 4px; min-height: 54px; }
+  .grove-bar button { padding-inline: 8px; font-size: 12px; gap: 5px; }
+  .grove-sign { font-size: 18px; gap: 5px; }
+  .grove-sign > span { margin-left: 3px; padding-left: 7px; font-size: 12px; }
+  .grove-options { gap: 4px; }
+  .grove-options .grove-mascot { width: 27px; height: 27px; }
+  .grove-actions button { gap: 5px; padding-inline: 8px; }
+}

@@ -1,15 +1,46 @@
 # 团队资源库
 
-团队在项目管理实践中整理了两类可复用的成果。接到新需求时，先用 Skill 和业务方核对一条实际流程。进入前端开发后，从组件库选择控件和页面示例。
+先用技能梳理用户任务、设计原型。评审时可以打开交互案例对照操作流程，进入前端开发后按需选用 React 组件和页面示例。
 
 | 资源 | 适合什么时候用 | 能拿到什么 |
 | --- | --- | --- |
-| [Components · UI 组件库](http://127.0.0.1:5189/#components) | 搭建表单、台账、指标看板等 React 界面 | 26 个组件、5 个页面示例、5 套主题和可复制的 TypeScript 示例 |
-| [Skills · 项目管理快速原型](http://127.0.0.1:5189/#skills) | 首次访谈、需求评审、根据反馈修订 Demo | 可下载的 Codex Skill、两版离线演示以及可编辑的启动语 |
+| [UI 组件库](http://127.0.0.1:5189/#components) | 搭建表单、台账和指标看板 | 26 个组件、5 套主题和可复制的 TypeScript 示例 |
+| [页面示例](http://127.0.0.1:5189/#examples) | 演示完整流程，了解组件组合方式 | 2 个交互原型、5 个 React 示例 |
+| [团队技能](http://127.0.0.1:5189/#skills) | 从业务原型到开发交接和验收 | 项目管理快速原型、原型设计、Antigravity × Codex |
+
+## 选择和安装技能
+
+点击卡片在右侧查看详情，按名称、用途或命令搜索。下载所需的 ZIP，将解压后的同名文件夹放入 `~/.codex/skills/`，新建 Codex 会话，按业务情况改写并粘贴启动语。浏览展示站不会安装技能。
+
+| 技能 | 用途 |
+| --- | --- |
+| [项目管理快速原型](http://127.0.0.1:5189/#skills/project-demo) | 用 `$project-demo` 梳理业务规则、生成交互原型并按反馈改版 |
+| [原型设计](http://127.0.0.1:5189/#skills/prototype-design) | 用 `$prototype-design` 设计操作流程、界面布局和关键交互，供团队评审和改版 |
+| [Antigravity × Codex](http://127.0.0.1:5189/#skills/antigravity-codex) | 用 `$antigravity-codex` 选择交互设计、任务编排、体验验收或决策记录 |
+
+### 原型设计
+
+给出使用场景或附上现有页面，说明这次评审最想验证什么。例如可以这样开始。
+
+> $prototype-design 门店店长想把一次盘点任务交给同事。请画出店长发起、同事接收以及对方拒绝时双方看到的界面，标出每一步由谁负责。
+
+[原型设计技能](skills/prototype-design/SKILL.md) 先厘清用户要完成的任务，再画出关键界面，标注操作前后的变化、保留的选择和异常处理。设计稿的形式与精度由评审目标决定。改版时用同一个例子对照前后差异。
+
+[交互线框稿](skills/prototype-design/assets/design-board.svg) 包含两组示例。看板下钻展示从延期数字找到项目负责人的路径。方案试选展示改变配色、预览应用效果和找回收藏时哪些内容应当保留。技能详情可以切换示例，再打开对应的交互案例。
+
+### Antigravity × Codex
+
+[适配版](skills/antigravity-codex/SKILL.md) 将 [lukaixin/antigravity--codex 的四个工作流](https://github.com/lukaixin/antigravity--codex/tree/44f13b27797257a53dc7756f942416f82ffcac8d/.agents/plugins/codex-orchestrator/skills) 整理为一个命令。四个启动语可以独立使用，在同一会话中也可以沿用方案里的验收编号。已有项目原型时，可附上 `brief.json` 和 `review.md`。
+
+例如，先明确看板下钻后哪些筛选应保留，再整理开发任务书。交付后按原编号逐项复测，把已确认的决定和复测依据写成脱敏草稿。
+
+交互实测需要获准的浏览器环境。自动派单、原会话返工和 MyAss 存取需要另行配置[上游插件](https://github.com/lukaixin/antigravity--codex/blob/44f13b27797257a53dc7756f942416f82ffcac8d/README.md)并获得授权。安装包仅包含技能说明、四份工作方法和 [MIT 许可](skills/antigravity-codex/LICENSE)，不会自动安装插件或改写本机配置。
 
 ## 用 Skill 验证业务流程
 
-在展示站的 Skills 页面下载 `project-demo.zip`。解压后，把 `project-demo` 文件夹放到 `~/.codex/skills/`，确认其中有 `SKILL.md`。也可以直接使用本仓库的 `skills/project-demo/`。在 Codex 新会话里输入以下内容。
+在「团队技能」中选择「项目管理快速原型」，点「体验原型」，无需安装就能试用示例。要生成自己的原型，点「下载 Skill」并解压 `project-demo.zip`。把 `project-demo` 文件夹放到 `~/.codex/skills/`，确认其中有 `SKILL.md`。也可以直接使用本仓库的 `skills/project-demo/`。
+
+在「快速开始」中选择并修改启动语，复制到 Codex 新会话。例如，可以这样描述需求。
 
 > $project-demo 我们每周核对几家门店的开业进度。先读我附的跟踪表，只问影响演示的问题，再用虚构数据做一版能查看阶段、处理事项和开周会的 Demo。
 
@@ -17,7 +48,7 @@ Skill 用 Python 3.9 或更高版本的标准库生成可直接打开的 `index.
 
 ### 用同一份数据核对反馈
 
-青禾路店有两条未结事项，湖滨店有一条。V1 首页显示涉及 **2 家门店**，V2 按工作量显示 **3 条事项**，两版周会都列出三条。关掉青禾路店其中一条，V1 仍显示两家，V2 变成两条。这个例子可以验证改动是否只影响指定指标。
+切换到「改版示例」。青禾路店有两条未结事项，湖滨店有一条。V1 首页显示涉及 **2 家门店**，V2 按工作量显示 **3 条事项**，两版周会都列出三条。勾选青禾路店其中一条，V1 仍显示两家，V2 变成两条。单独打开 V1 或 V2 时，原型使用初始样例。
 
 ## 浏览与分发
 
@@ -30,7 +61,7 @@ npm ci
 npm run dev
 ```
 
-`npm run build:skill` 根据 Skill 源文件生成下载包和两版静态演示。启动开发服务和构建展示站时会自动执行。修改 Skill 模板后可单独运行这条命令刷新资源。`npm run pack:team` 生成 `outputs/team-resources.zip` 离线包。只构建 React 组件库可使用 `npm run build:lib`。
+`npm run build:skill` 根据 Skill 源文件生成三个下载包、两版项目演示和原型设计示例图。启动开发服务和构建展示站时会自动执行。修改 Skill 模板后可单独运行这条命令刷新资源。`npm run pack:team` 生成 `outputs/team-resources.zip` 离线包。只构建 React 组件库可使用 `npm run build:lib`。
 
 ## Components · UI 组件库
 

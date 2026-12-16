@@ -412,20 +412,110 @@ test("Skills have their own entry, discoverable downloads and two project demos"
   const { skillFiles } = await vite.ssrLoadModule("/showcase/skillFiles.ts");
   assert.ok(catalog.isPage("skills"));
   assert.ok(!catalog.isComponent("skills") && !catalog.isTemplate("skills"));
-  for (const term of ["$project-demo", "Skills", "快速原型", "门店", "业务逻辑"]) {
-    assert.equal(searchPages(term)[0], "skills");
-    assert.ok(!searchPages(term, "components").includes("skills"));
+  assert.equal(searchPages("Skills")[0], "skills");
+  for (const term of ["$project-demo", "快速原型", "门店", "业务逻辑"]) {
+    assert.equal(searchPages(term)[0], "skills/project-demo");
+    assert.ok(!searchPages(term, "components").some(key => key.startsWith("skills")));
   }
   assert.equal(searchPages("UI 组件库")[0], "components");
   const home = render(Overview, {});
-  const page = render(Skills, {});
+  const { skillIds, skillInfo } = await vite.ssrLoadModule("/showcase/skillCatalog.ts");
+  const { SkillDetail } = await vite.ssrLoadModule("/showcase/Skills.tsx");
+  const directory = render(Skills, {});
+  assert.equal(directory.match(/class="sk-card"/g).length, skillIds.length);
+  assert.deepEqual(skillIds, ["project-demo", "prototype-design", "antigravity-codex"]);
+  assert.doesNotMatch(directory, /<footer|原型与验证|团队自研|研发协作|lukaixin/);
+  assert.match(home, /3 个技能/);
+  assert.doesNotMatch(directory, /<textarea|<iframe/);
+  for (const id of skillIds) {
+    const item = skillInfo(id);
+    const route = "skills/" + id;
+    assert.ok(catalog.isPage(route));
+    assert.ok(directory.includes('href="#' + route + '"'));
+    assert.equal(searchPages(item.en)[0], route);
+    assert.equal(searchPages(item.label)[0], route);
+    assert.deepEqual(searchPages(item.en, "components"), []);
+    const detail = render(SkillDetail, { id, drafts: { current: {} } });
+    assert.ok(detail.includes('href="' + item.archive + '"'));
+    assert.ok(detail.includes('download="' + id + '.zip"'));
+    assert.ok(detail.includes('>' + item.en + ' '));
+    if (id === "antigravity-codex") {
+      assert.ok(detail.includes(item.source.url));
+      assert.match(item.source.url, /^https:\/\/github.com\/lukaixin\/antigravity--codex\/tree\/[0-9a-f]{40}\/.+\/skills$/);
+      assert.match(detail, /MIT/);
+      assert.doesNotMatch(detail, /<iframe|门店开业计划/);
+    }
+  }
+  assert.ok(!catalog.isPage("skills/__proto__"));
+  const page = render(SkillDetail, { id: "project-demo", drafts: { current: {} } });
   assert.match(home, /href="#components"/);
   assert.match(home, /href="#skills"/);
-  for (const url of Object.values(skillFiles)) assert.ok(page.includes('href="' + url + '"'));
+  for (const url of [skillFiles.v1, skillFiles.v2]) assert.ok(page.includes('href="' + url + '"'));
   assert.match(page, /download="project-demo.zip"/);
-  assert.match(page, /2<small>家/);
-  assert.match(page, /3<small>条/);
   assert.doesNotMatch(copy(home + page), /Knowledge|知识库|业务问题卡|项目复盘|Databricks/i);
+});
+
+test("Prototype design connects review sketches to interactive cases without the retired document generator", async () => {
+  const { skillFiles } = await vite.ssrLoadModule("/showcase/skillFiles.ts");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const { SkillDetail, Skills } = await vite.ssrLoadModule("/showcase/Skills.tsx");
+  const id = "prototype-design";
+  for (const term of ["$prototype-design", "原型设计", "线框图", "用户流程", "看板下钻", "方案试选"]) {
+    assert.equal(searchPages(term)[0], "skills/" + id);
+  }
+  assert.deepEqual(searchPages("$html-prototype"), []);
+  const detail = render(SkillDetail, { id, drafts: { current: {} } });
+  assert.ok(detail.includes('href="' + skillFiles.designBoard + '"'));
+  assert.ok(detail.includes('href="#portfolio"'));
+  assert.match(detail, /原型设计示例/);
+  for (const term of ["看板下钻", "方案试选", "查看设计稿", "新建原型", "梳理流程", "原型改版"]) {
+    assert.ok(detail.includes(term));
+  }
+  assert.doesNotMatch(detail, /<iframe|体验原型|门店开业计划|Python|antigravity-codex/);
+  assert.doesNotMatch(render(Skills, {}) + detail, /html-prototype|venue[.]html|单文件 HTML|通用 HTML 原型/);
+});
+
+test("Four Antigravity workflows share one installable skill and search destination", async () => {
+  const { skillInfo } = await vite.ssrLoadModule("/showcase/skillCatalog.ts");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const { SkillDetail } = await vite.ssrLoadModule("/showcase/Skills.tsx");
+  const id = "antigravity-codex";
+  const info = skillInfo(id);
+  const detail = render(SkillDetail, { id, drafts: { current: {} } });
+  assert.deepEqual(info.workflows.map(flow => flow.label), ["交互设计", "任务编排", "体验验收", "决策记录"]);
+  assert.equal(info.source.repo, "lukaixin/antigravity--codex");
+  assert.ok(detail.includes(info.source.readme));
+  assert.ok(detail.includes('download="antigravity-codex.zip"'));
+  for (const flow of info.workflows) {
+    assert.ok(detail.includes(flow.label));
+    assert.equal(searchPages(flow.upstream)[0], "skills/" + id);
+    assert.ok(flow.requirements && flow.prompt && flow.output);
+  }
+  for (const term of ["lukaixin", "Antigravity", info.source.repo, "研发协作", "任务编排", "MyAss"]) {
+    assert.deepEqual(searchPages(term), ["skills/" + id]);
+    assert.deepEqual(searchPages(term, "components"), []);
+  }
+  for (const term of ["$pm-retro", "pm-skills", "$web-performance", "web-quality-skills"]) {
+    assert.deepEqual(searchPages(term), []);
+  }
+});
+
+test("Skills preview the packaged prototype and keep the interactive comparison in its own tab", async () => {
+  const { SkillDetail } = await vite.ssrLoadModule("/showcase/Skills.tsx");
+  const { skillFiles } = await vite.ssrLoadModule("/showcase/skillFiles.ts");
+  const page = render(SkillDetail, { id: "project-demo", drafts: { current: {} } });
+  const [intro, start, compare] = page.split(/<div (?=[^>]*role="tabpanel")/);
+  assert.ok(intro.includes('src="' + skillFiles.v1 + '"'));
+  assert.ok(intro.includes('href="' + skillFiles.v1 + '"'));
+  assert.match(intro, /<iframe [^>]*sandbox="allow-scripts"[^>]*tabindex="-1"/);
+  assert.match(start, /^data-state="active"/);
+  assert.match(start, /<textarea[^>]*>\$project-demo/);
+  assert.doesNotMatch(intro + start, /type="checkbox"/);
+  assert.match(compare, /^data-state="inactive"/);
+  assert.match(compare, /type="checkbox"/);
+  assert.match(compare, /2<small>家/);
+  assert.match(compare, /3<small>条/);
+  for (const demo of [skillFiles.v1, skillFiles.v2]) assert.ok(compare.includes('href="' + demo + '"'));
 });
 
 test("Navigation starts collapsed on overview and reveals only the requested module on deep links", async () => {
@@ -434,7 +524,7 @@ test("Navigation starts collapsed on overview and reveals only the requested mod
   assert.equal(overview.match(/class="lab-module-trigger"/g).length, 3);
   assert.equal(overview.match(/aria-expanded="false"/g).length, 3);
   assert.doesNotMatch(overview, /href="#(?:components|guide|intake|skills)"/);
-  for (const page of ["components", "guide", "button", "cascader", "intake", "skills"]) {
+  for (const page of ["components", "guide", "button", "cascader", "intake", "examples", "portfolio", "studio", "skills"]) {
     const nav = render(Navigation, { page });
     assert.equal(nav.match(/data-expanded="true"/g).length, 1);
     assert.ok(nav.includes('href="#' + page + '" aria-current="page"'), page);
@@ -443,4 +533,30 @@ test("Navigation starts collapsed on overview and reveals only the requested mod
       assert.doesNotMatch(nav, /href="#(?:people|skills|report)"/);
     }
   }
+});
+
+
+test("The prototype gallery links interactive cases separately from the React examples", async () => {
+  const catalog = await vite.ssrLoadModule("/showcase/catalog.ts");
+  const { Examples } = await vite.ssrLoadModule("/showcase/Overview.tsx");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const { Navigation } = await vite.ssrLoadModule("/showcase/Navigation.tsx");
+  const gallery = render(Examples, {});
+  const nav = render(Navigation, { page: "examples" });
+  for (const id of [...catalog.prototypeIds, ...catalog.exampleIds]) {
+    assert.ok(gallery.includes('href="#' + id + '"'));
+    assert.ok(nav.includes('href="#' + id + '"'));
+  }
+  assert.equal(searchPages("吉祥物")[0], "studio");
+  assert.equal(searchPages("板块矩阵")[0], "portfolio");
+  assert.equal(catalog.prototypeIds.length, 2);
+  for (const id of catalog.prototypeIds) assert.ok(!catalog.isTemplate(id));
+  const { PortfolioStudio } = await vite.ssrLoadModule("/showcase/prototypes/PortfolioStudio.tsx");
+  const { BrandStudio } = await vite.ssrLoadModule("/showcase/prototypes/BrandStudio.tsx");
+  const portfolio = render(PortfolioStudio, {});
+  assert.match(copy(portfolio), /零售拓展/);
+  assert.equal(portfolio.match(/class="port-project"/g).length, 3);
+  const studio = render(BrandStudio, {});
+  for (const name of ["小狐狸", "小兔子", "小熊", "随行纸杯", "帆布手袋", "手账贴纸"]) assert.ok(copy(studio).includes(name));
+  assert.doesNotMatch(copy(studio + portfolio), /Fusion Tracker|OnePage|润滑油|战略战役/i);
 });

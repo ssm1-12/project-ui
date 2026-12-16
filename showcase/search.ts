@@ -1,7 +1,12 @@
+import { isSkillPage, skillId, skillKeywords } from "./skillCatalog";
 import { componentIds, isTemplate, pageIds, pages, templateInfo, type PageId } from "./catalog";
 
 const keywords: Partial<Record<PageId, string>> = {
-  skills: "$project-demo project demo Codex 技能 访谈 业务逻辑 项目管理 需求 澄清 提示词 快速原型 门店 开业 离线 演示 迭代 Skill",
+  skills: "Codex 技能 GitHub Skill",
+  "skills/project-demo": "project demo Codex 澄清",
+  "skills/antigravity-codex": "协作开发 双 Agent 设计交接 编排 MCP",
+  portfolio: "项目管理 大盘 板块矩阵 目标达成",
+  studio: "品牌设计 吉祥物 实验室 配色 果屿",
   components: "UI 组件库",
   button: "操作 提交 重置", input: "搜索 邮箱", textarea: "文本域 字数", card: "容器",
   picker: "下拉 单选 多选 select", people: "用户 成员 负责人", cascader: "多级 联动 树状 目录",
@@ -31,6 +36,7 @@ export function searchPages(query: string, scope: "all" | "components" = "all") 
     const title = normalize(en + label);
     const reverseTitle = normalize(label + en);
     const content = [title, reverseTitle, ...fields, normalize(group + summary), normalize(keywords[id] ?? "")];
+    if (isSkillPage(id)) content.push(normalize(skillKeywords(skillId(id))));
     if (!words.every(word => content.some(field => field.includes(word)))) continue;
     const rank = fields.includes(term) || title === term || reverseTitle === term ? 0 : words.every(word => title.includes(word)) ? 1 : 2;
     results.push({ id, rank });

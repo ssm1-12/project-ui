@@ -112,3 +112,78 @@ export function SkillArtwork() {
     </g>
   </svg>;
 }
+
+export function CollaborationArt() {
+  return <svg viewBox="0 0 360 220" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ag-light" x2=".2" y2="1">
+        <stop stopColor="white"/><stop offset="1" stopColor="#e2e7fd"/>
+      </linearGradient>
+      <linearGradient id="ag-violet" x2=".15" y2="1">
+        <stop stopColor="#7575f9"/><stop offset="1" stopColor="#4949b5"/>
+      </linearGradient>
+      <filter id="ag-depth" x="-40%" y="-50%" width="180%" height="220%">
+        <feDropShadow dy="10" stdDeviation="8" floodColor="#384170" floodOpacity=".19"/>
+      </filter>
+      <path id="ag-tile" d="M-72 6Q-84 0-72-6L-12-37Q0-43 12-37L72-6Q84 0 72 6L12 37Q0 43-12 37Z"/>
+      <path id="ag-side" d="M-78 0v12q0 4 6 7l60 31q12 6 24 0l60-31q6-3 6-7V0Z"/>
+    </defs>
+    <g stroke="#72799e" opacity=".32" strokeDasharray="4 5">
+      <path d="M4 115 225 5M26 208 354 44M1 43l333 165M145 5l211 106"/>
+    </g>
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <path d="M85 108v19q0 6 8 10l83 41q10 5 20 0l65-32v-29M262 103V80q0-5-6-8l-79-39q-10-5-20 0L91 66v31" stroke="#7986c9" strokeWidth="2.5"/>
+      <circle cx="130" cy="155" r="5" fill="#716ad7" stroke="#eeefff" strokeWidth="2"/>
+      <circle cx="218" cy="53" r="5" fill="#716ad7" stroke="#eeefff" strokeWidth="2"/>
+      <g transform="translate(101 84)" filter="url(#ag-depth)">
+        <use href="#ag-side" fill="#b0bce5"/><use href="#ag-tile" fill="url(#ag-light)" stroke="white"/>
+        <path d="M-32 3C-12 0-5-4 0-22C5-4 14 0 32 3C14 5 5 8 0 23C-5 8-12 5-32 3Z" fill="#685edc"/>
+        <path d="m24-17 2 5 8 2-8 2-2 5-3-5-7-2 7-2Z" fill="#978af8"/>
+      </g>
+      <g transform="translate(254 118)" filter="url(#ag-depth)">
+        <use href="#ag-side" fill="#35338c"/><use href="#ag-tile" fill="url(#ag-violet)" stroke="#9391ff"/>
+        <path d="m-10-16 25 1 2 12m-30 3 18 9" stroke="#fff" strokeWidth="6" transform="rotate(26) translate(-2 0)"/>
+      </g>
+    </g>
+  </svg>;
+}
+
+export function DesignArtwork() {
+  return <svg viewBox="0 0 350 226" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="design-page" x1="0" y1="0" x2=".8" y2="1">
+        <stop stopColor="#fff"/><stop offset="1" stopColor="#eff9f7"/>
+      </linearGradient>
+      <filter id="design-shadow" x="-40%" y="-50%" width="180%" height="210%">
+        <feDropShadow dy="10" stdDeviation="9" floodColor="#175447" floodOpacity=".18"/>
+      </filter>
+    </defs>
+    <g stroke="#356959" strokeOpacity=".25" strokeDasharray="4 5">
+      <path d="M10 96 185 6M24 196 334 38M5 29l333 172M174 10l168 86"/>
+    </g>
+    <g transform="matrix(.94 -.35 .56 .56 31 100)" filter="url(#design-shadow)">
+      <rect y="10" width="214" height="152" rx="13" fill="#71b7a7"/>
+      <rect width="214" height="152" rx="13" fill="url(#design-page)" stroke="white" strokeWidth="2"/>
+      <g fill="#9ac9bb">
+        <rect x="14" y="14" width="55" height="9" rx="4"/>
+        <rect x="156" y="14" width="14" height="9" rx="4"/>
+        <rect x="177" y="14" width="22" height="9" rx="4"/>
+      </g>
+      <rect x="13" y="39" width="56" height="100" rx="6" fill="#d7ede6"/>
+      <rect x="21" y="50" width="40" height="9" rx="4" fill="#2b9580"/>
+      <path d="M25 70H49M25 83H52M25 96H43" stroke="#97bcb2" strokeWidth="5" strokeLinecap="round"/>
+      <rect x="82" y="39" width="118" height="61" rx="6" fill="#bce3d8"/>
+      <path d="M85 91 117 60l23 20 21-14 35 26" fill="#37a58a"/>
+      <circle cx="180" cy="55" r="8" fill="#fff4bc"/>
+      <g stroke="#117967" strokeWidth="2.4" fill="white">
+        <rect x="82" y="39" width="118" height="61" fill="none"/>
+        <rect x="78" y="35" width="8" height="8"/><rect x="196" y="35" width="8" height="8"/>
+        <rect x="78" y="96" width="8" height="8"/><rect x="196" y="96" width="8" height="8"/>
+      </g>
+      <path d="M85 113h70M85 127h48" stroke="#8daea5" strokeWidth="6" strokeLinecap="round"/>
+    </g>
+    <g filter="url(#design-shadow)" stroke="#fff" strokeLinejoin="round" strokeWidth="4">
+      <path d="m219 114 67 26-26 11 17 25-14 8-16-25-15 19Z" fill="#106856"/>
+    </g>
+  </svg>;
+}

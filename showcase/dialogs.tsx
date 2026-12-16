@@ -27,7 +27,7 @@ export function Modal({ title, children, close }: { title: string; children: Rea
       onCloseAutoFocus={(event) => {
         const trigger = origin.current;
         const target = trigger?.isConnected && trigger !== document.body && openedOn.current === window.location.hash
-          ? trigger : document.getElementById("main-content");
+          ? trigger : document.querySelector<HTMLElement>(".sk-drawer-bar button") ?? document.getElementById("main-content");
         if (target) { event.preventDefault(); target.focus({ preventScroll: true }); }
       }}>
       <div className="lab-modal-head"><Dialog.Title>{title}</Dialog.Title>

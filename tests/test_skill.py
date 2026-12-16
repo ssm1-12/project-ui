@@ -4,10 +4,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 from pathlib import Path
 from zipfile import ZipFile
 
-from scripts.package_skill import SKILL, prepare
+from scripts.package_skill import SKILL, prepare, read_source
 
 
 class Distribution(unittest.TestCase):
@@ -59,3 +60,80 @@ class Distribution(unittest.TestCase):
             self.assertEqual(v1["roles"], v2["roles"])
             self.assertEqual([v1["rules"]["metric"], v2["rules"]["metric"]], ["projects", "items"])
             self.assertNotEqual(generate("project-demo/references/example.json", "first").returncode, 0)
+
+    def test_only_three_downloads_and_one_antigravity_entry(self):
+        entries = json.loads((SKILL.parent / "registry.json").read_text(encoding="utf-8"))["entries"]
+        self.assertEqual(set(entries), {"project-demo", "prototype-design", "antigravity-codex"})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root)
+            files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+            self.assertEqual(files, {"v1/index.html", "v2/index.html", "design-board.svg",
+                                     "project-demo.zip", "antigravity-codex.zip", "prototype-design.zip"})
+            name = "antigravity-codex"
+            source = entries[name]["source"]
+            origin = f"https://github.com/{source['repo']}/blob/{source['revision']}/{source['directory']}"
+            with ZipFile(root / (name + ".zip")) as archive:
+                self.assertIsNone(archive.testzip())
+                expected = {"SKILL.md", "LICENSE", "references/design.md", "references/orchestrate.md",
+                            "references/review.md", "references/capture.md"}
+                self.assertCountEqual(archive.namelist(), [name + "/" + path for path in expected])
+                docs = {}
+                for member in archive.namelist():
+                    self.assertEqual(archive.read(member), (SKILL.parent / member).read_bytes())
+                    docs[member] = archive.read(member).decode()
+                entry = docs[name + "/SKILL.md"]
+                self.assertRegex(entry, r"^---\nname: antigravity-codex\n")
+                self.assertIn("MIT License", docs[name + "/LICENSE"])
+                paths = re.findall(r"\]\((references/[^)]+)\)", entry)
+                self.assertEqual(len(paths), 4)
+                self.assertEqual(set(paths), {path for path in expected if path.startswith("references/")})
+                for flow, path in zip(entries[name]["workflows"], paths):
+                    self.assertIn(origin + "/" + flow["upstream"] + "/SKILL.md", docs[name + "/" + path])
+                self.assertNotRegex("".join(docs.values()), r"(?i)/Users/|/var/folders/|[a-z]:\\MyAss")
+
+    def test_skill_sources_do_not_follow_symlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            private = root / "other"
+            private.write_bytes(b"local")
+            for name in ("SKILL.md", "LICENSE", "design.md"):
+                link = root / name
+                link.symlink_to(private)
+                with self.assertRaisesRegex(ValueError, "Unexpected link"):
+                    read_source(link)
+
+    def test_prototype_design_pack_contains_portable_review_material(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root)
+            with ZipFile(root / "prototype-design.zip") as bundle:
+                self.assertIsNone(bundle.testzip())
+                files = {"SKILL.md", "agents/openai.yaml", "references/drilldown.md",
+                         "references/selection.md", "assets/design-board.svg"}
+                self.assertCountEqual(bundle.namelist(), ["prototype-design/" + name for name in files])
+                for path in bundle.namelist():
+                    self.assertEqual(bundle.read(path), (SKILL.parent / path).read_bytes())
+                bundle.extractall(root)
+            folder = root / "prototype-design"
+            entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+            self.assertRegex(entry, r"^---\nname: prototype-design\n")
+            meta = (folder / "agents/openai.yaml").read_text(encoding="utf-8")
+            self.assertIn("$prototype-design ", meta)
+            for doc in folder.rglob("*.md"):
+                text = doc.read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"html-prototype|venue\.html|/Users/|/var/folders/")
+                for link in re.findall(r"\]\(([^)#]+)", text):
+                    dest = (doc.parent / link).resolve()
+                    self.assertTrue(dest.is_file() and folder.resolve() in dest.parents, link)
+
+            # The standalone drawing must survive extraction, with all symbols embedded.
+            board = (folder / "assets/design-board.svg").read_bytes()
+            self.assertEqual(board, (root / "design-board.svg").read_bytes())
+            svg = ElementTree.fromstring(board)
+            self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+            ids = {e.get("id") for e in svg.iter() if e.get("id")}
+            for elem in svg.iter():
+                if "href" in elem.attrib:
+                    link = elem.get("href")
+                    self.assertTrue(link.startswith("#") and link[1:] in ids, link)

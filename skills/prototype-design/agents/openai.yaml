@@ -1,0 +1,4 @@
+interface:
+  display_name: "原型设计"
+  short_description: "从用户任务梳理操作流程，绘制关键界面线框，标注交互反馈和异常处理"
+  default_prompt: "请用 $prototype-design 根据我的业务场景画出关键界面，标明用户从哪里开始、操作后看到什么、出错后如何继续。"

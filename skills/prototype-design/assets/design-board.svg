@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1040" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">原型设计 · 关键交互线框稿</title>
+  <desc id="desc">两条用户路径各有三幅线框。看板从零售拓展的两项延期找到负责人。方案试选先收藏蜜橙形象，试用青柚，再在同一纸杯上恢复蜜橙。</desc>
+  <style>
+    text { font: 17px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #192d2c }
+    .label { font-size: 15px; fill: #596c6e }
+    .h { font-size: 20px; font-weight: 650 }
+    .topic { font-size: 26px; font-weight: 670 }
+    .title { font-size: 34px; font-weight: 720 }
+    .key { fill: #087766; font-weight: 650 }
+    .note { font-size: 16px; fill: #455e5c }
+    .n { font-size: 22px; font-weight: 680; font-variant-numeric: tabular-nums }
+    .mono { font: bold 16px ui-monospace, monospace; letter-spacing: 1px; fill: #087766 }
+    .line { fill: none; stroke: #dce4e2; stroke-width: 1.5 }
+    .on { fill: #ebfaf5; stroke: #12917a; stroke-width: 2 }
+  </style>
+  <defs>
+    <g id="frame">
+      <rect x="0" y="4" width="392" height="250" rx="16" fill="#163932" opacity=".045"/>
+      <rect width="392" height="250" rx="16" fill="white" stroke="#d4dfdb" stroke-width="1.5"/>
+      <path d="M0 55H392" class="line"/>
+    </g>
+    <path id="next" d="M12 0h46M47 -10 58 0 47 10" fill="none" stroke="#128572" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="cursor" d="M0 0l27 10-11 5 8 13-6 3-8-13-7 9Z" fill="#0c6759" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <g id="fox">
+      <path d="M-53-45Q-50-50-24-31Q0-39 24-31Q50-50 53-45L47-7C64 53-64 53-47-7Z" fill="currentColor" stroke="#594335" stroke-width="3"/>
+      <path d="M-45 8Q-22-4 0 19Q22-4 45 8C39 43-39 43-45 8Z" fill="#fffdf5"/>
+      <g fill="#493731"><circle cx="-21" cy="1" r="4"/><circle cx="21" cy="1" r="4"/><path d="M-5 14h10Q0 26-5 14"/></g>
+    </g>
+    <g id="cup">
+      <ellipse cx="0" cy="156" rx="64" ry="7" fill="#203d3414"/>
+      <path d="M-56 18H56L44 147Q0 161-44 147Z" fill="#fff" stroke="#b2c6c2" stroke-width="2"/>
+      <path d="M-53 46Q0 53 53 46L46 124Q0 132-46 124Z" fill="currentColor" opacity=".29"/>
+      <use href="#fox" transform="translate(0 89) scale(.68)"/>
+      <path d="M-62 10H-54L-49 0H49L54 10H62V23H-62Z" fill="#284f47" stroke-linejoin="round"/>
+    </g>
+    <path id="bookmark" d="M1 2Q1 0 3 0H15Q17 0 17 2V22L9 17 1 22Z" fill="#087766"/>
+    <g id="check" fill="none" stroke="#173a35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m-6 0 4 4 8-8"/>
+    </g>
+  </defs>
+
+  <rect width="1440" height="1040" fill="#f6f8f7"/>
+  <g transform="translate(60 34)">
+    <rect y="1" width="33" height="33" rx="9" fill="#106b5d"/>
+    <path d="M9 23 12 14 22 9 25 12 20 22Z M9 23l8-8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="49" y="29" class="title">原型设计</text>
+    <text x="211" y="26" class="h" style="fill:#637571">关键交互线框稿</text>
+    <text x="1320" y="25" class="label" text-anchor="end">团队资源库　/　设计示例</text>
+  </g>
+  <path d="M60 103H1380M60 552H1380" class="line"/>
+
+  <g transform="translate(60 154)">
+    <text class="mono">01 /</text>
+    <text x="60" class="topic">从延期数字找到负责人</text>
+    <text class="label" x="1320" text-anchor="end">看板下钻</text>
+    <g transform="translate(0 28)">
+      <use href="#frame"/>
+      <text x="22" y="35" class="h">管理总览</text>
+      <text x="368" y="34" text-anchor="end">零售拓展 ⌄</text>
+      <text x="23" y="90" class="label">项目状态分布</text>
+      <text x="368" y="90" class="key" text-anchor="end">8 个项目</text>
+      <path d="M24 111H152" stroke="#6eb197" stroke-width="11"/>
+      <path d="M155 111H196" stroke="#edc668" stroke-width="11"/>
+      <path d="M199 111H283" stroke="#e18579" stroke-width="11"/>
+      <path d="M286 111H368" stroke="#85a7d1" stroke-width="11"/>
+      <rect x="197" y="137" width="82" height="85" rx="10" class="on"/>
+      <g text-anchor="middle">
+        <text x="62" y="166">按计划</text><text x="62" y="201" class="n">3</text>
+        <text x="150" y="166">需关注</text><text x="150" y="201" class="n">1</text>
+        <text x="238" y="166" class="key">已延期</text><text x="238" y="201" class="n key">2</text>
+        <text x="326" y="166">已完成</text><text x="326" y="201" class="n">2</text>
+      </g>
+      <use href="#cursor" x="261" y="202"/>
+      <text y="291" class="h">选择「已延期」</text>
+      <text y="321" class="note">把板块和计数单位放在数字旁，明确查询范围。</text>
+    </g>
+    <use href="#next" x="392" y="153"/>
+    <g transform="translate(464 28)">
+      <use href="#frame"/>
+      <text x="22" y="35" class="h">项目清单</text><text x="368" y="34" text-anchor="end" class="key">2 个项目</text>
+      <text x="23" y="90" class="key">零售拓展　/　已延期</text>
+      <path class="line" d="M22 107H370"/>
+      <text x="30" y="144">南桥体验店开业</text><text x="348" y="144" text-anchor="end" class="label">许然　›</text>
+      <rect x="18" y="165" width="356" height="57" rx="9" class="on"/>
+      <text x="30" y="200" class="key">社区提货点扩容</text><text x="348" y="200" text-anchor="end" class="key">林夏　›</text>
+      <use href="#cursor" x="261" y="202"/>
+      <text y="291" class="h">打开「社区提货点扩容」</text>
+      <text y="321" class="note">清单沿用板块和状态，条数能对上刚才的数字。</text>
+    </g>
+    <use href="#next" x="856" y="153"/>
+    <g transform="translate(928 28)">
+      <use href="#frame"/>
+      <text x="22" y="35" class="h">社区提货点扩容</text>
+      <path d="M350 20l15 15m0-15-15 15" stroke="#5a7470" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="24" y="97" class="label">负责人</text><text x="105" y="97" class="key">林夏</text>
+      <text x="24" y="137" class="label">里程碑</text><text x="105" y="137">2 / 5</text>
+      <rect x="24" y="160" width="344" height="66" rx="9" fill="#fdf2ee"/>
+      <text x="37" y="187" style="fill:#97483d;font-weight:600">已延期</text>
+      <text x="37" y="211" class="label">试点场地交付延后，需确认临时提货点。</text>
+      <text y="291" class="h">核对原因，返回原行</text>
+      <text y="321" class="note">关闭明细后保留筛选和位置，继续核对另一项。</text>
+    </g>
+  </g>
+
+  <g transform="translate(60 608)">
+    <text class="mono">02 /</text>
+    <text x="60" class="topic">保留原方案，试一套新配色</text>
+    <text class="label" x="1320" text-anchor="end">方案试选</text>
+    <g transform="translate(0 28)">
+      <use href="#frame"/>
+      <text x="22" y="35" class="h">小狐狸 · 栗栗</text>
+      <text x="368" y="34" text-anchor="end" class="label">我的方案　0</text>
+      <rect x="22" y="76" width="153" height="151" rx="13" fill="#fff3dc"/>
+      <use href="#fox" transform="translate(99 158)" color="#ff903b"/>
+      <text x="203" y="101" class="label">配色　蜜橙</text>
+      <circle cx="220" cy="135" r="15" fill="#ff903b"/><use href="#check" x="220" y="135"/>
+      <circle cx="263" cy="135" r="15" fill="#8fc966"/>
+      <circle cx="306" cy="135" r="15" fill="#92a7ee"/>
+      <circle cx="349" cy="135" r="15" fill="#f4899e"/>
+      <rect x="203" y="176" width="163" height="47" rx="9" class="on"/>
+      <use href="#bookmark" x="230" y="188"/><text x="259" y="206" class="key">收藏方案</text>
+      <use href="#cursor" x="345" y="204"/>
+      <text y="291" class="h">收藏「栗栗 · 蜜橙」</text>
+      <text y="321" class="note">保存此刻的形象和配色，后续试选不改动收藏。</text>
+    </g>
+    <use href="#next" x="392" y="153"/>
+    <g transform="translate(464 28)">
+      <use href="#frame"/>
+      <text x="22" y="35" class="h">随行纸杯</text>
+      <text x="368" y="34" text-anchor="end" class="key">我的方案　1</text>
+      <use href="#cup" x="101" y="70" color="#8fc966"/>
+      <text x="203" y="106" class="label">配色　青柚</text>
+      <circle cx="220" cy="141" r="15" fill="#ff903b"/>
+      <circle cx="263" cy="141" r="15" fill="#8fc966"/><use href="#check" x="263" y="141"/>
+      <circle cx="306" cy="141" r="15" fill="#92a7ee"/>
+      <circle cx="349" cy="141" r="15" fill="#f4899e"/>
+      <use href="#cursor" x="272" y="149"/>
+      <text x="203" y="208" class="label">当前形象　小狐狸</text>
+      <text y="291" class="h">在纸杯上试用青柚</text>
+      <text y="321" class="note">场景和形象固定，只有色名、选中标记和配色变化。</text>
+    </g>
+    <use href="#next" x="856" y="153"/>
+    <g transform="translate(928 28)">
+      <use href="#frame"/>
+      <text x="22" y="35" class="h">随行纸杯</text>
+      <text x="368" y="34" text-anchor="end" class="key">我的方案　1</text>
+      <use href="#cup" x="101" y="70" color="#ff903b"/>
+      <text x="198" y="103" class="label">我的方案</text>
+      <rect x="196" y="118" width="174" height="62" class="on" rx="9"/>
+      <use href="#fox" transform="translate(229 152) scale(.36)" color="#ff903b"/>
+      <text x="259" y="156" class="key">栗栗 · 蜜橙</text>
+      <use href="#cursor" x="342" y="163"/>
+      <text y="291" class="h">选回收藏中的蜜橙</text>
+      <text y="321" class="note">恢复搭配，继续看纸杯，用户能在同一场景比较。</text>
+    </g>
+  </g>
+  <path d="M60 977H1380" class="line"/>
+  <text x="60" y="1013" class="label">评审重点　　操作后哪些信息发生变化？哪些选择应该保留？</text>
+  <text x="1380" y="1013" text-anchor="end" class="label">示例使用虚构数据</text>
+</svg>

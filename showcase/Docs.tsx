@@ -161,7 +161,7 @@ export function Guide({ theme }: { theme: Theme }) {
     <Title title="接入指南" summary="适用于 React 19 项目。组件样式已编译，使用时无需配置 Tailwind。" />
     <nav className="lab-parts" aria-label="其他接入方式">
       <strong>先用业务数据验证流程</strong>
-      <a href="#skills">项目管理快速原型 <ArrowUpRight size={13} /></a>
+      <a href="#skills/project-demo">项目管理快速原型 <ArrowUpRight size={13} /></a>
     </nav>
     <div className="lab-doc-steps">
       <section className="lab-step"><h2>安装组件库</h2>

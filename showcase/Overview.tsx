@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Ellipsis, Folder, Plus, Search, TrendingUp, X, List, LayoutGrid, FileSpreadsheet } from "lucide-react";
 import { version } from "../package.json";
 import { Alert, Button, Empty, Progress, Skeleton, StatusTag, Steps, Input } from "../src";
@@ -6,12 +6,12 @@ import type { Theme } from "./theme";
 import { advancedArt } from "./AdvancedArt";
 import { searchPages } from "./search";
 import { Artwork, SkillArtwork } from "./Artwork";
-import { skillFiles } from "./skillFiles";
+import { skillIds } from "./skillCatalog";
 import { themes } from "./theme";
 import { Reference } from "./Reference";
 import { Preview, Title, UsedIn, Workspace } from "./TemplatePage";
 import {
-  categories, categoryIds, componentIds, components, templateIds, templateInfo,
+  categories, categoryIds, componentIds, components, templateIds, templateInfo, exampleIds, prototypeIds, prototypes, isPrototype, type PrototypeId,
   type Category, type ComponentId, type TemplateId,
 } from "./catalog";
 
@@ -74,7 +74,27 @@ function ComponentGrid({ ids, list = false, large = false }: { ids: ComponentId[
   })}</div>;
 }
 
-function Thumbnail({ id }: { id: TemplateId }) {
+const studios = {
+  portfolio: lazy(() => import("./prototypes/PortfolioStudio").then(module => ({ default: module.PortfolioStudio }))),
+  studio: lazy(() => import("./prototypes/BrandStudio").then(module => ({ default: module.BrandStudio }))),
+};
+
+function Prototype({ id }: { id: PrototypeId }) {
+  const Studio = studios[id];
+  return <Suspense fallback={<span className="lab-loading" role="status">正在加载原型…</span>}><Studio /></Suspense>;
+}
+
+export function PrototypePage({ id }: { id: PrototypeId }) {
+  const { label, summary } = prototypes[id];
+  return <>
+    <header className="lab-prototype-heading">
+      <h1>{label}</h1><p>{summary}</p>
+    </header>
+    <div className="lab-prototype-canvas"><Prototype id={id} /></div>
+  </>;
+}
+
+function Thumbnail({ id }: { id: TemplateId | PrototypeId }) {
   const frame = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
   useEffect(() => {
@@ -88,7 +108,7 @@ function Thumbnail({ id }: { id: TemplateId }) {
   }, []);
   return <div className={"lab-thumbnail thumb-" + id} aria-hidden inert>
     <div className="lab-thumb-window" ref={frame}><div className="lab-thumb-content" style={{ transform: "scale(" + scale + ")" }}>
-      <Workspace id={id} miniature />
+      {isPrototype(id) ? <Prototype id={id} /> : <Workspace id={id} miniature />}
     </div></div>
   </div>;
 }
@@ -103,7 +123,7 @@ export function Overview() {
         <div className="lab-resource-copy">
           <div className="lab-resource-key"><i />Components <small>v{version}</small></div>
           <h2>UI 组件库</h2>
-          <p>{componentIds.length} 个 React 组件，{templateIds.length + 1} 个页面示例，<br/>{Object.keys(themes).length} 套主题可切换。</p>
+          <p>{componentIds.length} 个 React 组件，{exampleIds.length} 个 React 示例，<br/>{Object.keys(themes).length} 套主题可切换。</p>
           <div className="lab-resource-actions">
             <a className="lab-primary" href="#components">浏览组件<ArrowRight size={15}/></a>
             <a href="#guide">接入指南<ArrowUpRight size={14}/></a>
@@ -113,12 +133,12 @@ export function Overview() {
       </section>
       <section className="lab-resource skill-entry">
         <div className="lab-resource-copy">
-          <div className="lab-resource-key"><i />Skills <small>$project-demo</small></div>
-          <h2>项目管理快速原型</h2>
-          <p>从跟踪表或业务描述生成 Demo，<br/>保留上版数据，按反馈改版。</p>
+          <div className="lab-resource-key"><i />Skills <small>{skillIds.length} 个技能</small></div>
+          <h2>团队技能</h2>
+          <p>从用户任务出发设计原型，<br/>衔接项目演示、开发与验收。</p>
           <div className="lab-resource-actions">
-            <a className="lab-primary" href="#skills">使用 Skill<ArrowRight size={15}/></a>
-            <a href={skillFiles.v1} target="_blank" rel="noopener noreferrer">体验 Demo<ArrowUpRight size={14}/></a>
+            <a className="lab-primary" href="#skills">浏览技能<ArrowRight size={15}/></a>
+            <a href="#skills/project-demo">快速原型<ArrowUpRight size={14}/></a>
           </div>
         </div>
         <SkillArtwork />
@@ -135,24 +155,42 @@ export function Overview() {
       </div>
       <ComponentGrid ids={selection} large={selection.length === 6} />
     </section>
+    <Examples overview />
+  </>;
+}
+
+function ExampleCards({ ids }: { ids: (TemplateId | PrototypeId)[] }) {
+  return <div className="lab-examples">{ids.map(id => {
+    const { label, summary, icon: Icon } = isPrototype(id) ? prototypes[id] : templateInfo[id];
+    return <article className="lab-tile" key={id}>
+      <Thumbnail id={id} />
+      <div className="lab-example-body">
+        <div className="lab-tile-label"><Icon size={17} /><h3><a href={"#" + id}>{label}</a></h3><ArrowUpRight size={16} /></div>
+        <p>{summary}</p>
+      </div>
+    </article>;
+  })}</div>;
+}
+
+export function Examples({ overview = false }: { overview?: boolean }) {
+  return <>
+    {!overview && <Title title="页面示例" english="Examples" />}
     <section className="lab-section">
-      <div className="lab-section-heading"><h2>页面示例</h2></div>
+      <div className="lab-section-heading">
+        <h2>交互原型</h2>
+        {overview && <a href="#examples">全部 {prototypeIds.length + exampleIds.length} 个示例 <ArrowRight size={15} /></a>}
+      </div>
+      <ExampleCards ids={prototypeIds} />
+    </section>
+    <section className="lab-section">
+      <div className="lab-section-heading"><h2>React 示例</h2></div>
       <a href="#report" className="lab-report-link">
         <span><FileSpreadsheet size={23}/></span>
         <div><b>报表配置</b><p>用步骤条串起目录筛选、字段选择与 CSV 导出。</p></div>
         <div className="lab-report-path" aria-hidden><span>筛选数据</span><i /><span>选择字段</span><i /><span>预览报表</span></div>
         <ArrowUpRight size={18} />
       </a>
-      <div className="lab-examples">{templateIds.map(id => {
-        const { label, summary, icon: Icon } = templateInfo[id];
-        return <article className="lab-tile" key={id}>
-          <Thumbnail id={id} />
-          <div className="lab-example-body">
-            <div className="lab-tile-label"><Icon size={17} /><h3><a href={"#" + id}>{label}</a></h3><ArrowUpRight size={16} /></div>
-            <p>{summary}</p>
-          </div>
-        </article>;
-      })}</div>
+      <ExampleCards ids={templateIds} />
     </section>
   </>;
 }

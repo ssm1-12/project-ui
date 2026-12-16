@@ -1,0 +1,55 @@
+{
+  "entries": {
+    "project-demo": {
+      "label": "项目管理快速原型",
+      "stage": "原型与验证",
+      "summary": "从一句需求或一张跟踪表生成可交互的项目原型，保留样例继续改版。"
+    },
+    "prototype-design": {
+      "label": "原型设计",
+      "stage": "交互设计",
+      "summary": "把业务需求画成可评审的原型，展示页面布局、操作流程和关键状态。"
+    },
+    "antigravity-codex": {
+      "label": "Antigravity × Codex",
+      "stage": "研发协作",
+      "summary": "从交互设计到开发交接、桌面验收和决策记录，用同一组验收标准跟进交付。",
+      "source": {
+        "repo": "lukaixin/antigravity--codex",
+        "revision": "44f13b27797257a53dc7756f942416f82ffcac8d",
+        "directory": ".agents/plugins/codex-orchestrator/skills",
+        "license": "MIT"
+      },
+      "workflows": [
+        {
+          "label": "交互设计",
+          "upstream": "product-discovery-design",
+          "output": "界面方案、关键状态与编号验收项",
+          "requirements": "可直接在 Codex 中设计。接入 Antigravity 后也可将方案作为 Gemini 与 Codex 的交接材料。",
+          "prompt": "请按现有页面和这次反馈，先设计操作流程。列出首屏信息、关键操作、异常状态和必须保留的行为。用 A1、A2 等编号写清怎么验收，先不改代码。"
+        },
+        {
+          "label": "任务编排",
+          "upstream": "codex-orchestrator",
+          "output": "工程任务书、执行分工和逐项核验清单",
+          "requirements": "可独立编写任务书。自动派单、查询进度和原会话返工需另行接入上游 MCP 插件并获得授权。",
+          "prompt": "把已确认的设计和验收项整理成 Codex 开发任务书。区分可改范围、依赖和回归风险，每项写明如何验证。先交付任务书，不发起派单。"
+        },
+        {
+          "label": "体验验收",
+          "upstream": "product-experience-review",
+          "output": "逐项验收报告、未测范围及可复现的问题清单",
+          "requirements": "交互复测需要可用的浏览器工具和授权的测试环境。仅有截图时只能核对可见状态。",
+          "prompt": "请按这份验收清单只读复测桌面页面。逐项对照预期和实际结果，关注筛选、下钻和返回后的状态。证据不足标为未验证，只报告问题，不修代码。"
+        },
+        {
+          "label": "决策记录",
+          "upstream": "engineering-knowledge-capture",
+          "output": "按主题整理的脱敏决策记录，含依据、限制与复查方法",
+          "requirements": "默认只在当前会话生成记录。使用 MyAss 检索或归档，需要已配置的上游工具和对应授权。",
+          "prompt": "从本次评审与验证记录中提取可复用的工程决定。写清原因、证据、适用版本和下次如何复查，排除未确认的提议和敏感信息。只返回草稿，不写入或上传。"
+        }
+      ]
+    }
+  }
+}

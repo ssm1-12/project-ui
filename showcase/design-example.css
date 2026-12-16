@@ -1,0 +1,30 @@
+.sk-design-example .lab-preview-switch button { font-size: 12px; padding: 5px 10px; }
+.sk-design-example .lab-skill-row:last-child { gap: 2px 8px; font-size: 12px; }
+.sk-design-example a { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; font-weight: 560; }
+.sk-design-example a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.sk-wireflow {
+  display: grid; align-items: center; grid-template-columns: 1fr 10% 1.2fr;
+  margin: 10px 0 5px; padding: 14px 4cqi; border: var(--skill-border); border-radius: 13px;
+  font-size: 12px; background: radial-gradient(#23304614 .8px, transparent 1px) center/12px 12px, #f6f8fa;
+}
+.sk-wireflow > svg { justify-self: center; color: var(--lab-accent-ink); }
+.sk-wireflow > div {
+  align-self: stretch; background: #fff; border-radius: 9px; border: 1px solid #dbe0e5;
+  box-shadow: 0 2px 4px #26324508; padding: 6px 2cqi;
+}
+.sk-wireflow strong, .sk-wireflow button, .sk-wireflow div > span {
+  display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 1.5cqi;
+}
+.sk-wireflow strong { border-bottom: var(--skill-border); padding-bottom: 4px; margin-bottom: 5px; }
+.sk-wireflow strong svg { color: var(--lab-quiet); }
+.sk-wireflow button { width: 100%; border-radius: 6px; color: var(--lab-quiet); }
+.sk-wireflow b, .sk-wireflow button svg { margin-left: auto; }
+.sk-wireflow button:hover { background: var(--lab-soft); }
+.sk-wireflow button[aria-pressed=true] {
+  color: var(--lab-accent-ink); background: var(--lab-tint); font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--lab-accent);
+}
+.sk-wireflow button i { border-radius: 50%; width: 11px; height: 11px; }
+.sk-wireflow div > span + span { border-top: 1px dashed var(--lab-line); }
+.sk-wireflow .sk-cup { display: block; height: 60px; margin-inline: auto; }

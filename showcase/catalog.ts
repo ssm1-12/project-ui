@@ -1,5 +1,6 @@
+import { isSkillPage, skillId, skillInfo, skillPages, type SkillPage } from "./skillCatalog";
 import {
-  Workflow, ArrowLeftRight, CalendarClock, GalleryHorizontal, Bell, CircleAlert, CircleDashed, Files, FileSpreadsheet, Inbox, ListOrdered, PanelTopDashed, PanelsTopLeft, ListCollapse, Network, Star,
+  Workflow, Paintbrush, ArrowLeftRight, CalendarClock, GalleryHorizontal, Bell, CircleAlert, CircleDashed, Files, FileSpreadsheet, Inbox, ListOrdered, PanelTopDashed, PanelsTopLeft, ListCollapse, Network, Star,
   AppWindow, BookOpen, ChartPie, ChartNoAxesColumn, Columns3, ContactRound, CreditCard,
   FilePlus2, GalleryVerticalEnd, LayoutDashboard, LayoutGrid, ListFilter, ListTodo,
   MenuSquare, MousePointerClick, PanelTop, Palette, SearchCheck, SquareStack,
@@ -89,23 +90,40 @@ export const pageParts: Record<TemplateId | "report", readonly ComponentId[]> = 
 };
 export const exampleIds = ["report", ...templateIds] as const;
 
+export const prototypes = {
+  portfolio: {
+    label: "项目组合看板", icon: ChartNoAxesColumn, en: "Project Portfolio", group: "交互原型",
+    summary: "切换业务板块，对照目标和进度，从异常指标追到具体项目。",
+  },
+  studio: {
+    label: "品牌共创室", icon: Paintbrush, en: "Brand Studio", group: "交互原型",
+    summary: "为吉祥物搭配配色，在纸杯、手袋和贴纸上预览并收藏方案。",
+  },
+} as const;
+export type PrototypeId = keyof typeof prototypes;
+export const prototypeIds = Object.keys(prototypes) as PrototypeId[];
+export const isPrototype = (page: string): page is PrototypeId => Object.hasOwn(prototypes, page);
+
 const base = {
+  examples: { label: "全部示例", icon: PanelsTopLeft, en: "Examples", group: "页面示例" },
   report: { label: "报表配置", icon: FileSpreadsheet, en: "Report Builder", group: "页面示例", summary: "按目录和时间筛选资料，选择要显示的字段，再预览和下载 CSV。示例数据仅在浏览器中处理。" },
-  skills: { label: "项目管理快速原型", icon: Workflow, en: "Skills", group: "Skills", summary: "根据业务材料生成项目管理 Demo，下载 Skill，按反馈调整原型。" },
+  skills: { label: "全部技能", icon: Workflow, en: "Skills", group: "团队技能", summary: "浏览 Codex 技能、安装说明和启动语。" },
   overview: { label: "总览", icon: LayoutGrid, en: "Overview", group: "开始" },
   foundations: { label: "样式基础", icon: Palette, en: "Foundations", group: "开始" },
   components: { label: "全部组件", icon: MenuSquare, en: "Components", group: "组件" },
   guide: { label: "接入指南", icon: BookOpen, en: "Quick start", group: "开发" },
 } as const;
 
-export type PageId = keyof typeof base | ComponentId | TemplateId | Category;
+export type PageId = keyof typeof base | SkillPage | PrototypeId | ComponentId | TemplateId | Category;
 export function isComponent(id: PageId): id is ComponentId { return Object.hasOwn(components, id); }
 export function isCategory(id: PageId): id is Category { return Object.hasOwn(categories, id); }
 export function isTemplate(id: PageId): id is TemplateId { return Object.hasOwn(templateInfo, id); }
-export const pageIds: PageId[] = ["overview", "skills", "foundations", "components", ...categoryIds, ...componentIds, ...exampleIds, "guide"];
+export const pageIds: PageId[] = ["overview", "skills", "foundations", "components", ...categoryIds, ...componentIds, "examples", ...prototypeIds, ...exampleIds, ...skillPages, "guide"];
 export const isPage = (value: string): value is PageId => pageIds.some(id => id === value);
 
 export function pageInfo(id: PageId) {
+  if (isPrototype(id)) return prototypes[id];
+  if (isSkillPage(id)) return skillInfo(skillId(id));
   if (isComponent(id)) return { ...components[id], group: categories[components[id].group].label };
   if (isCategory(id)) return { ...categories[id], group: "组件" };
   if (isTemplate(id)) return { ...templateInfo[id], group: "页面示例" };

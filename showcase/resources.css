@@ -61,3 +61,11 @@
   .lab-art, .skill-entry .lab-art { width: 30%; top: 21%; }
   .lab-resource h2 { font-size: 21px; }
 }
+
+/* Prototype previews share the same canvas and example data as the full page. */
+.thumb-portfolio { background: #e3ebe8; }
+.thumb-studio { background: #f4e9d6; }
+.lab-prototype-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 20px; }
+.lab-prototype-heading h1 { margin: 0; font-size: clamp(24px, 2.35cqi, 32px); letter-spacing: -.035em; }
+.lab-prototype-heading p { margin: 0; color: var(--lab-quiet); font-size: 14px; line-height: 1.65; }
+.lab-prototype-canvas { border: 1px solid var(--lab-line); border-radius: 14px; overflow: clip; }

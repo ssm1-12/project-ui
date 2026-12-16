@@ -1,17 +1,18 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Layers3, PanelsTopLeft, Workflow } from "lucide-react";
 import {
-  categoryIds, componentIds, components, exampleIds, isCategory, isComponent, pages,
+  categoryIds, componentIds, components, exampleIds, isCategory, isComponent, pages, prototypeIds,
   type Category, type PageId,
 } from "./catalog";
+import { isSkillPage, skillIds } from "./skillCatalog";
 import "./navigation.css";
 
 const modules = [
   { id: "ui", name: "UI 组件库", en: "Components", icon: Layers3, count: componentIds.length,
     links: ["components", "foundations", ...categoryIds, "guide"] },
-  { id: "examples", name: "页面示例", en: "Templates", icon: PanelsTopLeft, count: exampleIds.length,
-    links: exampleIds },
-  { id: "tools", name: "团队技能", en: "Skills", icon: Workflow, count: 1,
+  { id: "examples", name: "页面示例", en: "Examples", icon: PanelsTopLeft, count: exampleIds.length + prototypeIds.length,
+    links: ["examples", ...prototypeIds, ...exampleIds] },
+  { id: "tools", name: "团队技能", en: "Skills", icon: Workflow, count: skillIds.length,
     links: ["skills"] },
 ] as const;
 
@@ -19,7 +20,7 @@ const modules = [
 export function Navigation({ page, done }: { page: PageId; done?: () => void }) {
   const prefix = useId();
   const nav = useRef<HTMLElement>(null);
-  const active = isComponent(page) ? components[page].group : page;
+  const active = isSkillPage(page) ? "skills" : isComponent(page) ? components[page].group : page;
   const current = modules.find(group => group.links.some(link => link === active))?.id;
   const [opened, setOpened] = useState(current);
   const [category, setCategory] = useState<Category | undefined>(isCategory(active) ? active : undefined);
@@ -35,7 +36,7 @@ export function Navigation({ page, done }: { page: PageId; done?: () => void }) 
 
   function link(id: PageId) {
     const { label, icon: Icon } = pages[id];
-    return <a href={"#" + id} key={id} aria-current={id === page ? "page" : undefined}
+    return <a href={"#" + id} key={id} aria-current={id === page || (id === "skills" && isSkillPage(page)) ? "page" : undefined}
       data-active={active === id} onClick={() => {
         if (isCategory(id)) setCategory(id);
         done?.();
@@ -46,6 +47,9 @@ export function Navigation({ page, done }: { page: PageId; done?: () => void }) 
   }
 
   function entry(id: PageId) {
+    if (id === prototypeIds[0] || id === exampleIds[0]) {
+      return <div key={id}><div className="lab-nav-caption">{id === prototypeIds[0] ? "交互原型" : "React 示例"}</div>{link(id)}</div>;
+    }
     if (!isCategory(id)) return link(id);
     const expanded = category === id;
     return <div className="lab-nav-category" key={id}>

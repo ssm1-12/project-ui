@@ -3,10 +3,11 @@ import { createRoot } from "react-dom/client";
 import { Dialog } from "radix-ui";
 import { ArrowUpRight, BookOpen, ChevronRight, Menu, PanelLeft, Search } from "lucide-react";
 import { Foundations, Guide } from "./Docs";
-import { Overview, ComponentIndex, ComponentPage } from "./Overview";
+import { Overview, ComponentIndex, ComponentPage, Examples, PrototypePage } from "./Overview";
 import { Skills } from "./Skills";
 import { TemplatePage, ReportPage } from "./TemplatePage";
-import { components, isCategory, isComponent, isPage, isTemplate, pages, type PageId } from "./catalog";
+import { isSkillPage, skillId } from "./skillCatalog";
+import { components, isPrototype, exampleIds, isCategory, isComponent, isPage, isTemplate, pages, type PageId } from "./catalog";
 import { Navigation } from "./Navigation";
 import { Modal, SearchBody } from "./dialogs";
 import { applyTheme, initialTheme, ThemeSwitcher } from "./theme";
@@ -16,9 +17,15 @@ import "./advanced.css";
 import "./resources.css";
 
 function currentPage(): PageId {
+  // Preserve bookmarks from the earlier prototype skill without a second catalog entry.
+  if (window.location.hash === "#skills/html-prototype") {
+    window.history.replaceState(window.history.state, "", "#skills/prototype-design");
+  }
   const value = window.location.hash.slice(1);
   return isPage(value) ? value : "overview";
 }
+
+const initialPage = currentPage();
 
 function Brand() {
   return <a className="lab-brand" href="#overview">
@@ -27,7 +34,8 @@ function Brand() {
 }
 
 function Breadcrumb({ page }: { page: PageId }) {
-  const parent = isComponent(page) ? components[page].group : isCategory(page) ? "components" : "overview";
+  const parent = isComponent(page) ? components[page].group : isCategory(page) ? "components" :
+    isPrototype(page) || exampleIds.some(id => id === page) ? "examples" : isSkillPage(page) ? "skills" : "overview";
   return <div className="lab-crumb">
     <a href={"#" + parent}>{page === "overview" ? "团队资源库" : pages[parent].label}</a>
     <ChevronRight size={14} /><b>{pages[page].label}</b>
@@ -35,7 +43,7 @@ function Breadcrumb({ page }: { page: PageId }) {
 }
 
 function App() {
-  const [page, setPage] = useState(currentPage);
+  const [page, setPage] = useState(initialPage);
   const [dialog, setDialog] = useState<"search" | "nav" | null>(null);
   const [wide, setWide] = useState(false);
   const [theme, setTheme] = useState(initialTheme);
@@ -43,14 +51,16 @@ function App() {
   useLayoutEffect(() => applyTheme(theme), [theme]);
   useEffect(() => {
     const hash = () => {
-      setPage(currentPage());
+      const next = currentPage();
+      setPage(next);
       setDialog(null);
+      if ((page === "skills" || isSkillPage(page)) && (next === "skills" || isSkillPage(next))) return;
       window.scrollTo(0, 0);
       main.current?.focus({ preventScroll: true });
     };
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        if (document.querySelector('[role=dialog]') && !dialog) return;
+        if (document.querySelector('[role=dialog]:not([data-docked=true])') && !dialog) return;
         e.preventDefault();
         setDialog(d => d === "search" ? null : "search");
       }
@@ -58,10 +68,18 @@ function App() {
     window.addEventListener("hashchange", hash);
     window.addEventListener("keydown", shortcut);
     return () => { window.removeEventListener("hashchange", hash); window.removeEventListener("keydown", shortcut); };
-  }, [dialog]);
+  }, [dialog, page]);
   useEffect(() => { document.title = (isComponent(page) ? components[page].en + " " : "") + pages[page].label + " · 团队资源库"; }, [page]);
   const close = () => setDialog(null);
-  const go = (id: PageId) => { window.location.hash = id; close(); };
+  const go = (id: PageId) => {
+    // Only a history entry opened from the catalog may go back when the drawer closes.
+    if (isSkillPage(id) && (page === "skills" || isSkillPage(page))) {
+      if (page === "skills") window.history.pushState({ fromSkillGallery: true }, "", "#" + id);
+      else window.history.replaceState(window.history.state, "", "#" + id);
+      setPage(id);
+    } else window.location.hash = id;
+    close();
+  };
   return <div className="lab-layout" data-wide={wide}>
     <a className="lab-skip" href="#main-content" onClick={e => { e.preventDefault(); main.current?.focus(); }}>跳转到内容</a>
     <aside className="lab-sidebar"><Brand />
@@ -70,7 +88,7 @@ function App() {
       </button>
       <Navigation key={page} page={page} />
     </aside>
-    <div className="lab-frame">
+    <div className="lab-frame" data-skill-open={isSkillPage(page)}>
       <header className="lab-topbar">
         <button className="lab-mobile-menu lab-icon-button" onClick={() => setDialog("nav")} aria-label="打开导航"><Menu size={19} /></button>
         <button className="lab-sidebar-toggle lab-icon-button" aria-expanded={!wide} aria-label={wide ? "展开侧栏" : "收起侧栏"}
@@ -84,7 +102,9 @@ function App() {
       </header>
       <main className="lab-main" id="main-content" ref={main} tabIndex={-1}>
         {page === "overview" && <Overview />}
-        {page === "skills" && <Skills />}
+        {(page === "skills" || isSkillPage(page)) && <Skills selectSkill={go} selected={isSkillPage(page) ? skillId(page) : undefined} />}
+        {page === "examples" && <Examples />}
+        {isPrototype(page) && <PrototypePage key={page} id={page} />}
         {page === "foundations" && <Foundations theme={theme} changeTheme={setTheme} />}
         {page === "guide" && <Guide theme={theme} />}
         {(page === "components" || isCategory(page)) && <ComponentIndex category={isCategory(page) ? page : undefined} />}
