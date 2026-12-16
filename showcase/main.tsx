@@ -4,15 +4,16 @@ import { Dialog } from "radix-ui";
 import { ArrowUpRight, BookOpen, ChevronRight, Menu, PanelLeft, Search } from "lucide-react";
 import { Foundations, Guide } from "./Docs";
 import { Overview, ComponentIndex, ComponentPage } from "./Overview";
-import { TemplatePage } from "./TemplatePage";
+import { TemplatePage, ReportPage } from "./TemplatePage";
 import {
   categoryIds, componentIds, components, isCategory, isComponent, isPage, isTemplate,
-  pages, templateIds, type PageId,
+  pages, exampleIds, type PageId, type Category,
 } from "./catalog";
 import { Modal, SearchBody } from "./dialogs";
 import { applyTheme, initialTheme, ThemeSwitcher } from "./theme";
 import "../src/styles/index.css";
 import "./site.css";
+import "./advanced.css";
 
 function currentPage(): PageId {
   const value = window.location.hash.slice(1);
@@ -20,24 +21,48 @@ function currentPage(): PageId {
 }
 
 function Navigation({ page, done }: { page: PageId; done?: () => void }) {
-  const group = isComponent(page) ? components[page].group : page;
+  const active = isComponent(page) ? components[page].group : isCategory(page) ? page : null;
+  const navigation = useRef<HTMLElement>(null);
+  const [overrides, setOverrides] = useState<Partial<Record<Category, boolean>>>({});
+  const expanded = (id: Category) => overrides[id] ?? (active === id || (page === "overview" && id === "select"));
+  useLayoutEffect(() => {
+    if (active && overrides[active] === false) {
+      setOverrides(previous => ({ ...previous, [active]: undefined }));
+    }
+    const nav = navigation.current;
+    const scroll = nav?.closest(".lab-sidebar");
+    const link = nav?.querySelector('[aria-current="page"]');
+    if (link && scroll) {
+      const rect = link.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > scroll.clientHeight) link.scrollIntoView({ block: "nearest" });
+    }
+  }, [page, active]);
+
   function link(id: PageId) {
     const { label, icon: Icon } = pages[id];
-    const open = isCategory(id) && group === id;
-    return <a href={"#" + id} key={id} aria-current={id === page ? "page" : undefined} data-open={open} onClick={done}>
-      <Icon size={17} aria-hidden />{label}
+    return <a href={"#" + id} key={id} aria-current={id === page ? "page" : undefined}
+      data-open={active === id} onClick={() => {
+        if (isCategory(id)) setOverrides(previous => ({ ...previous, [id]: undefined }));
+        done?.();
+      }}>
+      <Icon size={17} aria-hidden />{isComponent(id) ? <><span lang="en">{components[id].en}</span><span>{label}</span></> : label}
       {id === "components" && <small>{componentIds.length}</small>}
-      {isCategory(id) && <ChevronRight size={14} className="lab-disclose" />}
     </a>;
   }
-  return <nav className="lab-navigation" aria-label="组件库导航">
+  return <nav ref={navigation} className="lab-navigation" aria-label="组件库导航">
     <section>{link("overview")}{link("foundations")}</section>
     <section><h2>组件</h2>{link("components")}
-      {categoryIds.map(id => <div key={id}>{link(id)}
-        {group === id && <div className="lab-subnav">{componentIds.filter(key => components[key].group === id).map(link)}</div>}
+      {categoryIds.map(id => <div key={id}>
+        <div className="lab-nav-group">{link(id)}
+          <button type="button" aria-expanded={expanded(id)} aria-label={(expanded(id) ? "收起" : "展开") + pages[id].label}
+            onClick={() => setOverrides({ ...overrides, [id]: !expanded(id) })}>
+            <ChevronRight size={14} />
+          </button>
+        </div>
+        {expanded(id) && <div className="lab-subnav">{componentIds.filter(key => components[key].group === id).map(link)}</div>}
       </div>)}
     </section>
-    <section><h2>页面示例</h2>{templateIds.map(link)}</section>
+    <section><h2>页面示例</h2>{exampleIds.map(link)}</section>
     <section><h2>开发</h2>{link("guide")}</section>
   </nav>;
 }
@@ -81,7 +106,7 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => { window.removeEventListener("hashchange", hash); window.removeEventListener("keydown", shortcut); };
   }, [dialog]);
-  useEffect(() => { document.title = pages[page].label + " · UI 组件库"; }, [page]);
+  useEffect(() => { document.title = (isComponent(page) ? components[page].en + " " : "") + pages[page].label + " · UI 组件库"; }, [page]);
   const close = () => setDialog(null);
   const go = (id: PageId) => { window.location.hash = id; close(); };
   return <div className="lab-layout" data-wide={wide}>
@@ -95,7 +120,7 @@ function App() {
     <div className="lab-frame">
       <header className="lab-topbar">
         <button className="lab-mobile-menu lab-icon-button" onClick={() => setDialog("nav")} aria-label="打开导航"><Menu size={19} /></button>
-        <button className="lab-collapse lab-icon-button" aria-expanded={!wide} aria-label={wide ? "展开侧栏" : "收起侧栏"}
+        <button className="lab-sidebar-toggle lab-icon-button" aria-expanded={!wide} aria-label={wide ? "展开侧栏" : "收起侧栏"}
           onClick={() => setWide(!wide)}><PanelLeft size={17} /></button>
         <Breadcrumb page={page} />
         <div className="lab-tools">
@@ -106,11 +131,11 @@ function App() {
       </header>
       <main className="lab-main" id="main-content" ref={main} tabIndex={-1}>
         {page === "overview" && <Overview />}
-        {page === "foundations" && <Foundations theme={theme} />}
+        {page === "foundations" && <Foundations theme={theme} changeTheme={setTheme} />}
         {page === "guide" && <Guide theme={theme} />}
-        {page === "components" && <ComponentIndex />}
-        {isCategory(page) && <ComponentIndex category={page} />}
+        {(page === "components" || isCategory(page)) && <ComponentIndex category={isCategory(page) ? page : undefined} />}
         {isComponent(page) && <ComponentPage key={page} id={page} theme={theme} />}
+        {page === "report" && <ReportPage theme={theme} />}
         {isTemplate(page) && <TemplatePage key={page} id={page} theme={theme} />}
       </main>
     </div>

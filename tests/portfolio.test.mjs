@@ -255,14 +255,18 @@ test("Template labels apply to table columns, filters, chart units, forms and ac
 test("Every component page has the matching runnable source and a public export", async () => {
   const catalog = await vite.ssrLoadModule("/showcase/catalog.ts");
   const view = await vite.ssrLoadModule("/showcase/Overview.tsx");
+  const { default: LiveDemo } = await vite.ssrLoadModule("/showcase/LiveDemo.tsx");
   assert.equal(new Set(catalog.pageIds).size, catalog.pageIds.length);
   for (const id of catalog.componentIds) {
     const { label, en } = catalog.components[id];
     assert.ok(ui[en], en);
     const preview = render(view.ComponentPage, { id, theme: "amber" });
     assert.ok(preview.includes(label));
+    assert.ok(preview.includes(en));
     assert.ok(preview.includes("使用代码"));
-    assert.doesNotMatch(copy(preview), /Fusion|总体战略进展|战役|润滑油|LLT/i);
+    const demo = render(LiveDemo, { file: "components/" + en + ".tsx" });
+    assert.match(demo, /class="ui-kit"/, en);
+    assert.doesNotMatch(copy(preview + demo), /Fusion|总体战略进展|战役|润滑油|LLT/i);
   }
   for (const key of catalog.templateIds) assert.ok(ui[catalog.templateInfo[key].api]);
 });
@@ -271,9 +275,131 @@ test("Reusable examples support new theme and component variants", async () => {
   const { withTheme } = await vite.ssrLoadModule("/showcase/theme.tsx");
   const snippet = '<div className="ui-kit"><Button>保存</Button></div>';
   assert.equal(withTheme(snippet, "amber"), snippet);
+  assert.match(withTheme(snippet, "shell"), /data-ui-theme="shell"/);
   assert.match(withTheme(snippet, "teal"), /data-ui-theme="teal"/);
   assert.match(render(ui.StatusTag, { color: "#3982dc", label: "就绪", variant: "soft" }), /data-variant="soft"/);
   assert.match(render(ui.ChoiceButtons, { variant: "segmented", label: "状态", value: "all",
     options: [{ value: "all", label: "全部" }], onChange() {} }), /data-variant="segmented"/);
   assert.equal(ui.TaskBoardTemplate, ui.CadenceTemplate);
+});
+
+test("Cascader resolves complete paths and skips disabled branches in searches and keyboard navigation", async () => {
+  const { resolveSelection, moveOption, visibleColumns, searchPaths } = await load("patterns/cascaderModel.ts");
+  const leaf = { label: "按钮", value: "button" };
+  const options = [
+    { label: "设计", value: "design", children: [leaf, { ...leaf, value: "old", disabled: true }] },
+    { label: "归档", value: "archive", disabled: true, children: [leaf] },
+    { label: "研发", value: "react", children: [leaf] },
+  ];
+  assert.deepEqual(searchPaths(options, "按钮").map(row => row.path), [["design", "button"], ["react", "button"]]);
+  assert.equal(searchPaths(options, "ＲＥＡＣＴ / 按钮")[0].label, "研发 / 按钮");
+  assert.deepEqual(resolveSelection(options, ["design", "button"]), [options[0], leaf]);
+  assert.deepEqual(resolveSelection(options, ["react"]), []);
+  assert.deepEqual(resolveSelection(options, ["react", "missing"]), []);
+  assert.equal(visibleColumns(options, ["archive"]).length, 1);
+  const [roots, children] = visibleColumns(options, ["design"]);
+  assert.deepEqual(moveOption(roots, 0, 1), ["react"]);
+  assert.deepEqual(moveOption(roots, 0, -1), ["react"]);
+  assert.deepEqual(moveOption(children.slice(1), -1, 1), []);
+});
+
+test("DateTimePicker validates local minutes, leap days and inclusive interval edges", async () => {
+  const dates = await load("patterns/dateTime.ts");
+  const min = "2028-02-29T09:30", max = "2028-02-29T10:00";
+  assert.ok(dates.isLocalDateTime(min));
+  for (const invalid of ["2026-02-29T09:30", "2028-01-01T24:00", min + "Z", min.slice(0, 10)]) {
+    assert.equal(dates.isLocalDateTime(invalid), false);
+  }
+  assert.equal(dates.addMonths("2028-01-31", 1), "2028-02-29");
+  assert.equal(dates.addDays("2028-02-29", 1), "2028-03-01");
+  assert.equal(dates.calendarRows("2028-02-29").flat().length, 42);
+  assert.equal(dates.dateTimeRange(max, min), null);
+  const range = dates.dateTimeRange(min, max);
+  const available = (value, part) => dates.timeOptions(value, part, range).filter(x => !x.disabled).map(x => x.text);
+  assert.deepEqual(available(min, "hour"), ["09", "10"]);
+  assert.equal(available(min, "minute")[0], "30");
+  assert.deepEqual(available(max, "minute"), ["00"]);
+  const field = render(ui.DateTimePicker, { label: "时间", value: min, min: max, onChange() {} });
+  assert.match(field, /aria-invalid="true"/);
+});
+
+test("Transfer preserves the selected order, resolves duplicate IDs and displays empty and locked options", () => {
+  const options = [{ id: "a", label: "名称" }, { id: "b", label: "编号", disabled: true }, { id: "b", label: "重复" }];
+  const html = render(ui.Transfer, { options, value: ["missing", "b", "a", "a"], onChange() {} });
+  assert.match(html, /暂无数据/);
+  assert.match(html, /disabled=""[^>]*\/><span>编号<.*名称/);
+  assert.doesNotMatch(html, /重复|missing/);
+  assert.equal(html.match(/>名称</g).length, 1);
+});
+
+test("Rate renders half stars, text, and an accessible bounded value", () => {
+  const props = { label: "体验", allowHalf: true, texts: ["很差", "差", "一般", "满意", "很满意"] };
+  const html = render(ui.Rate, { ...props, value: 3.5 });
+  assert.match(html, /aria-valuenow="3.5"/);
+  assert.match(html, /aria-valuetext="3.5 分 满意"/);
+  assert.match(html, /aria-readonly="true"/);
+  assert.match(render(ui.Rate, { ...props, value: 999 }), /aria-valuenow="5"/);
+  assert.match(render(ui.Rate, { ...props, value: NaN }), /未评分/);
+});
+
+test("Carousel and Collapse handle empty, single and controlled selections", () => {
+  const items = ["a", "b"].map(id => ({ id, label: id, title: id, content: "内容" + id }));
+  assert.equal(render(ui.Carousel, { label: "轮播", items: [] }), "");
+  assert.doesNotMatch(render(ui.Carousel, { label: "轮播", items: items.slice(0, 1) }), /下一张/);
+  const html = render(ui.Carousel, { label: "轮播", items, value: "b", loop: false });
+  assert.match(html, /内容b/);
+  assert.doesNotMatch(html, /内容a/);
+  assert.match(html, /aria-label="下一张" disabled/);
+  const props = { label: "帮助", items, value: ["missing", "a", "a", "b"] };
+  assert.match(render(ui.Collapse, props), /内容a.*内容b/);
+  assert.doesNotMatch(render(ui.Collapse, { ...props, accordion: true }), /内容b/);
+});
+
+test("Navigation handles unavailable tabs and exposes the current step", () => {
+  const items = [
+    { id: "draft", title: "草稿", label: "草稿", disabled: true, content: "不展示" },
+    { id: "ready", title: "就绪", label: "就绪", content: "当前面板" },
+  ];
+  const tabs = render(ui.Tabs, { items, label: "资料", defaultValue: "draft" });
+  assert.match(tabs, /当前面板/);
+  assert.doesNotMatch(tabs, /不展示/);
+  const steps = render(ui.Steps, { label: "资料", items, value: "ready" });
+  assert.equal(steps.match(/aria-current="step"/g).length, 1);
+  assert.doesNotMatch(steps, /<button/);
+  assert.match(render(ui.Steps, { label: "资料", items, value: "ready", onChange() {} }), /<button[^>]*disabled/);
+});
+
+test("Feedback components expose labelled loading, completion, error and empty states", () => {
+  const alert = render(ui.Alert, { tone: "error", title: "保存失败", onClose() {} });
+  assert.match(alert, /role="alert"/);
+  assert.match(alert, /aria-label="关闭提示"/);
+  assert.match(render(ui.Empty, { variant: "search", title: "没有匹配结果", action: "重置" }), /没有匹配结果.*重置/);
+  assert.match(render(ui.Progress, { max: 10, value: 20, label: "进度" }), /aria-valuenow="10".*100%/);
+  assert.doesNotMatch(render(ui.Progress, { value: NaN, label: "未知" }), /aria-valuenow/);
+  assert.match(render(ui.Skeleton, { loading: true, children: "内容" }), /正在加载/);
+  assert.equal(render(ui.Skeleton, { loading: false, children: "内容" }), "内容");
+  assert.doesNotMatch(render(ui.Rate, { label: "评分", value: 4, texts: ["较差"] }), /未评分/);
+});
+
+test("Catalog search resolves bilingual labels, normalized keywords and all component and page references", async () => {
+  const catalog = await vite.ssrLoadModule("/showcase/catalog.ts");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const { default: LiveDemo } = await vite.ssrLoadModule("/showcase/LiveDemo.tsx");
+  assert.equal(searchPages(" ＤａｔｅＴｉｍｅＰｉｃｋｅｒ  日期时间选择器 ")[0], "datetime");
+  assert.equal(searchPages("轮播")[0], "carousel");
+  assert.equal(searchPages("导出 CSV")[0], "report");
+  assert.equal(searchPages("资料不可能存在的关键词").length, 0);
+  assert.deepEqual(searchPages("DashboardTemplate", "components"), []);
+  for (const id of catalog.componentIds) {
+    const { label, en, group } = catalog.components[id];
+    assert.equal(searchPages(en + " " + label)[0], id);
+    assert.equal(searchPages(label + en)[0], id);
+    assert.ok(catalog.categoryIds.includes(group));
+  }
+  for (const id of catalog.exampleIds) {
+    assert.ok(catalog.pages[id]);
+    for (const key of catalog.pageParts[id]) assert.ok(catalog.components[key]);
+    const name = id === "report" ? "Report" : catalog.templateInfo[id].api.replace(/Template$/, "");
+    assert.match(render(LiveDemo, { file: name + "Example.tsx" }), /class="ui-kit"/);
+  }
 });

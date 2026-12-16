@@ -1,0 +1,87 @@
+@scope (.ui-kit, .fusion-ui) {
+  .pf-datetime {
+    position: relative; display: block; width: 100%; min-width: 0;
+  }
+  .pf-datetime > input {
+    height: 36px; padding-inline: 35px 30px; cursor: pointer; text-overflow: ellipsis;
+    font: 400 13px/1.5 var(--ui-font); font-variant-numeric: tabular-nums; color: var(--ui-ink);
+    border: 1px solid var(--ui-border); background: var(--ui-surface);
+  }
+  .pf-datetime > input:enabled:is(:hover,[aria-expanded=true]) { border-color: var(--ui-primary-line); }
+  .pf-datetime > input[aria-expanded=true] { box-shadow: 0 0 0 3px var(--ui-primary-soft); }
+  .pf-datetime > input:enabled[aria-invalid=true] { border-color: var(--ui-red); }
+  .pf-datetime > input:disabled { background: var(--ui-field); }
+  .pf-datetime > svg {
+    position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ui-muted);
+  }
+  .pf-datetime > svg:first-of-type { inset-inline-start: 11px; }
+  .pf-datetime > svg:last-of-type { inset-inline-end: 10px; }
+  .pf-datetime > input:disabled ~ svg { opacity: .55; }
+  .pf-datetime > input[aria-expanded=true] ~ svg { color: var(--ui-focus); }
+  .pf-datetime > input[aria-expanded=true] ~ svg:last-of-type { transform: translateY(-50%) rotate(180deg); }
+
+  :scope.pf-datetime-popup {
+    z-index: 65; width: min(328px, calc(100vw - 20px));
+    max-height: var(--radix-popover-content-available-height); overflow: auto; overscroll-behavior: contain;
+    padding: 11px 12px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius);
+    background: var(--ui-surface); color: var(--ui-ink); box-shadow: var(--ui-dialog-shadow);
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-datetime-head, .pf-datetime-clock, .pf-datetime-actions { display: flex; align-items: center; }
+  .pf-datetime-head strong {
+    flex: 1; font-size: 15px; color: var(--ui-ink-strong); text-align: center; font-weight: 650;
+  }
+  .pf-datetime-head button { color: var(--ui-muted); width: min(32px, 13%); }
+  .pf-datetime-head button:enabled:hover { color: var(--ui-ink); background: var(--ui-primary-soft); }
+
+  :scope.pf-datetime-popup table { margin-block: 5px 10px; border-spacing: 0 2px; width: 100%; table-layout: fixed; }
+  :scope.pf-datetime-popup :is(th,td) { text-align: center; padding: 0; }
+  :scope.pf-datetime-popup th { height: 25px; color: var(--ui-muted); font-weight: 500; font-size: 12px; }
+  :scope.pf-datetime-popup td button {
+    position: relative; width: min(34px, 100%); height: 33px; padding: 0; vertical-align: middle;
+    font-size: 13px; font-weight: 450; line-height: 1; color: var(--ui-ink);
+  }
+  :scope.pf-datetime-popup td button[data-outside] { color: var(--ui-muted); font-weight: 400; }
+  :scope.pf-datetime-popup td button:disabled { opacity: .42; color: var(--ui-muted); }
+  :scope.pf-datetime-popup td button:enabled:hover { background: var(--ui-primary-soft); }
+  :scope.pf-datetime-popup td button:focus-visible { outline-offset: 0; }
+  :scope.pf-datetime-popup td[aria-selected=true] button:enabled {
+    font-weight: 700; background: var(--ui-primary); color: var(--ui-on-primary);
+  }
+  :scope.pf-datetime-popup [aria-current=date]::after {
+    content: ""; position: absolute; bottom: 2px; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--ui-accent, var(--ui-red)); box-shadow: 0 0 0 1px var(--ui-surface);
+  }
+
+  .pf-datetime-clock {
+    gap: 6px; padding-top: 12px; border-top: 1px solid var(--ui-field-line); flex-wrap: wrap;
+  }
+  .pf-datetime-clock > span:first-child {
+    display: inline-flex; gap: 6px; align-items: center; margin-inline-end: auto; font-weight: 550;
+  }
+  .pf-datetime-clock :is(svg,b) { color: var(--ui-muted); }
+  .pf-datetime-part { position: relative; }
+  .pf-datetime-part select {
+    width: 55px; min-height: 32px; padding: 4px 20px 4px 9px; appearance: none;
+    font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 550;
+  }
+  .pf-datetime-part select:hover { border-color: var(--ui-primary-line); }
+  .pf-datetime-part svg { position: absolute; top: 50%; transform: translateY(-50%); right: 6px; pointer-events: none; }
+  .pf-datetime-actions { margin-top: 12px; gap: 5px; flex-wrap: wrap; }
+  .pf-datetime-actions button { font-size: 13px; font-weight: 550; }
+  .pf-datetime-actions button[data-variant=ghost] { color: var(--ui-muted); padding-inline: 7px; }
+  .pf-datetime-actions button[data-variant=ghost]:first-child { color: var(--ui-primary-ink); }
+  .pf-datetime-actions button[data-variant=outline] { margin-inline-start: auto; }
+  .pf-datetime-actions button[data-variant=default] { padding-inline: 15px; }
+  :scope.pf-datetime-popup [role=alert] { padding-block: 6px; color: var(--ui-red); }
+
+  @media (pointer: coarse) {
+    .pf-datetime > input, .pf-datetime-part select { font-size: 16px; min-height: 39px; }
+    .pf-datetime-head button, :scope.pf-datetime-popup td button, .pf-datetime-actions button { height: 37px; }
+  }
+  @media (forced-colors: active) {
+    :scope.pf-datetime-popup td[aria-selected=true] button { border: 2px solid Highlight; }
+    .pf-datetime-part select { appearance: auto; padding: 2px; }
+    .pf-datetime-part svg { display: none; }
+  }
+}

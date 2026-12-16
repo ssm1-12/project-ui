@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight, CalendarClock, GalleryHorizontal, Bell, CircleAlert, CircleDashed, Files, FileSpreadsheet, Inbox, ListOrdered, PanelTopDashed, PanelsTopLeft, ListCollapse, Network, Star,
   AppWindow, BookOpen, ChartPie, ChartNoAxesColumn, Columns3, ContactRound, CreditCard,
   FilePlus2, GalleryVerticalEnd, LayoutDashboard, LayoutGrid, ListFilter, ListTodo,
   MenuSquare, MousePointerClick, PanelTop, Palette, SearchCheck, SquareStack,
@@ -7,8 +8,10 @@ import {
 
 export const categories = {
   basic: { label: "基础控件", icon: MousePointerClick, en: "Controls" },
-  select: { label: "选择与筛选", icon: ListFilter, en: "Selection" },
+  select: { label: "表单选择", icon: ListFilter, en: "Selection" },
   data: { label: "数据展示", icon: ChartNoAxesColumn, en: "Data display" },
+  navigation: { label: "导航与切换", icon: PanelsTopLeft, en: "Navigation" },
+  feedback: { label: "反馈与状态", icon: Bell, en: "Feedback" },
   patterns: { label: "组合组件", icon: SquareStack, en: "Patterns" },
 } as const;
 
@@ -19,14 +22,26 @@ export const components = {
   input: { label: "输入框", en: "Input", group: "basic", icon: TextCursorInput, summary: "接收单行文本，支持搜索、清空和输入校验。" },
   textarea: { label: "多行文本", en: "Textarea", group: "basic", icon: TextQuote, summary: "输入较长的内容，随文字换行调整高度。" },
   card: { label: "卡片", en: "Card", group: "basic", icon: CreditCard, summary: "用标题、内容和操作区组织一组相关信息。" },
-  choices: { label: "选项组", en: "ChoiceButtons", group: "select", icon: ToggleLeft, summary: "在一组互斥选项中切换当前条件。" },
   picker: { label: "搜索选择器", en: "SearchablePick", group: "select", icon: SearchCheck, summary: "搜索候选项，通过方向键和回车选择，可开启多选。" },
   people: { label: "人员选择", en: "PersonPicker", group: "select", icon: ContactRound, summary: "按姓名、邮箱或编号检索，使用人员 ID 记录选项。" },
+  cascader: { label: "级联选择器", en: "Cascader", group: "select", icon: Network, summary: "按层级选择目录，支持点击或悬停展开，也可以搜索完整路径。" },
+  datetime: { label: "日期时间选择器", en: "DateTimePicker", group: "select", icon: CalendarClock, summary: "在日历中选择日期和时分，用开始与结束时间限制可选范围。" },
+  transfer: { label: "穿梭框", en: "Transfer", group: "select", icon: ArrowLeftRight, summary: "在两个列表间批量移动选项，按关键词筛选并选择需要展示的字段。" },
+  rate: { label: "评分", en: "Rate", group: "select", icon: Star, summary: "用星级和辅助文字表达评价，支持半星、键盘调节和只读展示。" },
   status: { label: "状态标签", en: "StatusTag", group: "data", icon: GalleryVerticalEnd, summary: "通过文字和色点标识状态，可以使用自己的标签和颜色。" },
   metrics: { label: "指标卡", en: "MetricCards", group: "data", icon: ChartNoAxesColumn, summary: "把关键数字放在同一行，点击指标切换选中项。" },
   ring: { label: "环形图", en: "StatusRing", group: "data", icon: ChartPie, summary: "对比数量和占比，悬停或用键盘聚焦图例查看详情。" },
   table: { label: "表格", en: "Table", group: "data", icon: Table2, summary: "按行列展示结构化数据，窄屏下可在表格内横向滚动。" },
-  header: { label: "工作区导航", en: "WorkspaceHeader", group: "patterns", icon: PanelTop, summary: "组合标题、页面导航和账号信息，当前页面由外部状态控制。" },
+  tabs: { label: "标签页", en: "Tabs", group: "navigation", icon: Files, summary: "在同一区域切换相关内容，支持方向键导航和手动激活。" },
+  steps: { label: "步骤条", en: "Steps", group: "navigation", icon: ListOrdered, summary: "展示任务进度，区分已完成、当前与待办步骤，允许回到指定步骤。" },
+  choices: { label: "选项组", en: "ChoiceButtons", group: "navigation", icon: ToggleLeft, summary: "在一组互斥选项中切换当前条件。" },
+  header: { label: "工作区导航", en: "WorkspaceHeader", group: "navigation", icon: PanelTop, summary: "组合标题、页面导航和账号信息，当前页面由外部状态控制。" },
+  alert: { label: "提示条", en: "Alert", group: "feedback", icon: CircleAlert, summary: "说明当前操作的结果，提供关闭、重试或查看详情的入口。" },
+  progress: { label: "进度条", en: "Progress", group: "feedback", icon: CircleDashed, summary: "用线条或圆环显示处理进度，也可以表示进度未知的任务。" },
+  empty: { label: "空状态", en: "Empty", group: "feedback", icon: Inbox, summary: "在暂无内容、搜索无结果或加载失败时说明原因，并给出下一步操作。" },
+  skeleton: { label: "骨架屏", en: "Skeleton", group: "feedback", icon: PanelTopDashed, summary: "数据加载时用占位图形预留版面，加载完成后显示内容。" },
+  carousel: { label: "走马灯", en: "Carousel", group: "patterns", icon: GalleryHorizontal, summary: "用左右箭头、指示器或触屏滑动切换内容，支持循环与自动播放。" },
+  collapse: { label: "折叠面板", en: "Collapse", group: "patterns", icon: ListCollapse, summary: "分组展示详细信息，可以同时展开多项，或只保留当前一项。" },
   item: { label: "事项卡片", en: "ReviewItemCard", group: "patterns", icon: ListTodo, summary: "集中展示事项、负责人和截止时间，点击可更新阅读状态。" },
   gallery: { label: "记录弹窗", en: "ReviewGallery", group: "patterns", icon: AppWindow, summary: "用可搜索、可分页的弹窗集中查看多条记录。" },
 } as const;
@@ -64,7 +79,18 @@ export type TemplateId = keyof typeof templateInfo;
 export const templateIds = Object.keys(templateInfo) as TemplateId[];
 export const workspaceNav = templateIds.map(id => ({ id, label: templateInfo[id].label }));
 
+// Examples use these public components. Derive reverse links from the same list.
+export const pageParts: Record<TemplateId | "report", readonly ComponentId[]> = {
+  dashboard: ["metrics", "ring", "gallery", "button", "header"],
+  ledger: ["table", "picker", "people", "input", "gallery", "header"],
+  cadence: ["choices", "metrics", "item", "gallery", "table", "header"],
+  intake: ["input", "textarea", "picker", "people", "button", "header"],
+  report: ["steps", "cascader", "datetime", "transfer", "table", "alert", "button"],
+};
+export const exampleIds = ["report", ...templateIds] as const;
+
 const base = {
+  report: { label: "报表配置", icon: FileSpreadsheet, en: "Report Builder", group: "页面示例", summary: "按目录和时间筛选资料，选择要显示的字段，再预览和下载 CSV。示例数据仅在浏览器中处理。" },
   overview: { label: "总览", icon: LayoutGrid, en: "Overview", group: "开始" },
   foundations: { label: "样式基础", icon: Palette, en: "Foundations", group: "开始" },
   components: { label: "全部组件", icon: MenuSquare, en: "Components", group: "组件" },
@@ -75,7 +101,7 @@ export type PageId = keyof typeof base | ComponentId | TemplateId | Category;
 export function isComponent(id: PageId): id is ComponentId { return Object.hasOwn(components, id); }
 export function isCategory(id: PageId): id is Category { return Object.hasOwn(categories, id); }
 export function isTemplate(id: PageId): id is TemplateId { return Object.hasOwn(templateInfo, id); }
-export const pageIds: PageId[] = ["overview", "foundations", "components", ...categoryIds, ...componentIds, ...templateIds, "guide"];
+export const pageIds: PageId[] = ["overview", "foundations", "components", ...categoryIds, ...componentIds, ...exampleIds, "guide"];
 export const isPage = (value: string): value is PageId => pageIds.some(id => id === value);
 
 export function pageInfo(id: PageId) {

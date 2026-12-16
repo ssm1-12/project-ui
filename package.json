@@ -1,6 +1,6 @@
 {
   "name": "@project-ui/react",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "UI 组件库，提供可定制主题的 React 控件、组合组件与页面示例",
   "type": "module",

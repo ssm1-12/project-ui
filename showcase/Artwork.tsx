@@ -42,13 +42,13 @@ export function Artwork() {
       <path d="M-114 6-12 57q12 6 24 0L113 7" stroke="white" strokeOpacity=".45"/>
     </g>
     <g transform="translate(238 125)" filter="url(#tile-shadow)">
-      <path d="M-119 0v7q0 4 7 7L-12 64q12 6 24 0l100-50q7-3 7-7V0" fill="#cdd0d4" />
-      <path d="M-112 -7q-14 7 0 14l100 50q12 6 24 0L112 7q14-7 0-14L12-57q-12-6-24 0Z" fill="url(#porcelain)" stroke="white"/>
+      <path d="M-119 0v7q0 4 7 7L-12 64q12 6 24 0l100-50q7-3 7-7V0" fill="var(--lab-secondary)" />
+      <path d="M-112 -7q-14 7 0 14l100 50q12 6 24 0L112 7q14-7 0-14L12-57q-12-6-24 0Z" fill="url(#porcelain)" stroke="var(--lab-secondary)" strokeWidth=".6"/>
       <path d="m-103 0 103-51L103 0 0 52Z" stroke="#b9bec8" strokeDasharray="3 3"/>
     </g>
     <g filter="url(#tile-shadow)" className="lab-blocks">
       <use href="#block" x="238" y="61" />
-      <use href="#block" x="181" y="90" />
+      <use href="#block" x="181" y="90" style={{ "--tile": "var(--lab-secondary)", color: "var(--lab-secondary)" } as React.CSSProperties} />
       <use href="#block" x="238" y="119" />
     </g>
     <path d="M244 61v28m103-28v28M295 87v29" stroke="var(--art-edge)" strokeDasharray="3 3"/>
@@ -57,7 +57,7 @@ export function Artwork() {
       <rect x="-10" y="-10" width="8.5" height="8.5" rx="2.2" />
       <rect x="-10" y="1.5" width="8.5" height="8.5" rx="2.2" />
       <rect x="1.5" y="1.5" width="8.5" height="8.5" rx="2.2" />
-      <rect x="2" y="-11.5" width="8.5" height="8.5" rx="2.2" transform="rotate(13 6 -7)"/>
+      <rect fill="var(--lab-secondary)" x="2" y="-11.5" width="8.5" height="8.5" rx="2.2" transform="rotate(13 6 -7)"/>
     </g>
   </svg>;
 }

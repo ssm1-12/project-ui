@@ -1,25 +1,36 @@
 /* Private preset values inherit from the document or the nearest local theme.
    Only kit roots publish component variables. Host overrides take precedence. */
 @layer ui-kit-base {
+  :where(html, .ui-kit, .fusion-ui)[data-ui-theme="shell"] {
+    --_ui-accent: #fbce07;
+    --_ui-secondary: #d22630;
+    --_ui-contrast: #1b1b1b;
+    --_ui-focus: #a91f2a;
+    --_ui-inverse: initial;
+  }
   :where(html, .ui-kit, .fusion-ui)[data-ui-theme="amber"] {
+    --_ui-secondary: #966407;
     --_ui-accent: #ffcf32;
     --_ui-contrast: #1c2028;
     --_ui-focus: #906600;
     --_ui-inverse: initial;
   }
   :where(html, .ui-kit, .fusion-ui)[data-ui-theme="blue"] {
+    --_ui-secondary: #2149b8;
     --_ui-accent: #3666e9;
     --_ui-contrast: #fff;
     --_ui-focus: #2852c7;
     --_ui-inverse: #c0d3ff;
   }
   :where(html, .ui-kit, .fusion-ui)[data-ui-theme="teal"] {
+    --_ui-secondary: #08645d;
     --_ui-accent: #087f73;
     --_ui-contrast: #fff;
     --_ui-focus: #06766a;
     --_ui-inverse: #95e8da;
   }
   :where(html, .ui-kit, .fusion-ui)[data-ui-theme="violet"] {
+    --_ui-secondary: #6137c8;
     --_ui-accent: #7652d6;
     --_ui-contrast: #fff;
     --_ui-focus: #6844c4;
@@ -38,6 +49,7 @@
     --ui-border: #e2e5eb;
 
     --ui-primary: var(--_ui-accent, #ffcf32);
+    --ui-accent: var(--_ui-secondary, #966407);
     --ui-on-primary: var(--_ui-contrast, var(--ui-ink-strong));
     --ui-primary-soft: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface));
     --ui-primary-line: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));

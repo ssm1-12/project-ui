@@ -7,6 +7,69 @@ const selection = [
 ] as const;
 
 const fields = {
+  alert: [
+    ["title / description", "标题概括结果，描述补充原因和处理建议。"],
+    ["tone", "默认 info。success、warning、error 分别用于成功、警告和错误。"],
+    ["action / onClose", "可插入后续操作。提供 onClose 后显示关闭按钮，由调用方隐藏提示。"],
+  ],
+  progress: [
+    ["label / value / max", "传入名称、当前值和总量。总量默认 100，省略当前值或传 null 表示进度未知。"],
+    ["variant / showValue", "line 为线形，circle 为环形。默认显示进度文字。"],
+    ["tone", "normal 为默认进度，success 和 error 分别表示完成与失败。"],
+  ],
+  empty: [
+    ["variant", "empty、search、error 分别表示暂无内容、未找到结果、加载出错。"],
+    ["title / description", "传入简短标题和可选的说明文字。"],
+    ["action", "可提供新建、清除条件或重试按钮。"],
+  ],
+  skeleton: [
+    ["loading / children", "默认展示加载占位。设为 false 后显示子元素。"],
+    ["rows / avatar", "正文默认三行，可设置 1 至 12 行，avatar 开启头像占位。"],
+    ["animated / label", "可关闭动效，并为读屏用户提供加载说明。"],
+  ],
+  tabs: [
+    ["items", "每一项包含唯一 id、标签 label、面板内容 content 和可选的 disabled。"],
+    ["value / onChange", "受控模式下使用面板 ID。非受控时用 defaultValue 指定初始标签。"],
+    ["activationMode", "默认跟随焦点自动切换。manual 需要按回车或空格确认。"],
+  ],
+  steps: [
+    ["items / label", "步骤包括唯一 id、标题 title、可选的说明 description 和禁用标记 disabled。label 为流程名称。"],
+    ["value", "用当前步骤的 ID 标明进度，之前的步骤显示已完成。"],
+    ["onChange", "省略时只读。传入回调后点击可用步骤会返回目标 ID，调用方决定能否跳转。"],
+  ],
+  cascader: [
+    ["options", "层级选项由 value、label 和可选的 children 组成。disabled 可禁用整个分支或单个选项。"],
+    ["value / onChange", "从根到叶子的值路径，选定末级后回调。允许清空时返回空数组。"],
+    ["expandTrigger", "默认 click 点击展开，hover 支持悬停展开。键盘方向键可在层级之间移动。"],
+    ["searchable / clearable", "分别开启跨层级搜索和清空按钮。"],
+  ],
+  datetime: [
+    ["value / onChange", "本地时间字符串 YYYY-MM-DDTHH:mm。点击确定后更新，取消保留原值。"],
+    ["min / max", "可选的起止时间，包含边界分钟。可将一个选择器的值作为另一个的限制。"],
+    ["clearable / disabled", "默认允许清空并返回空字符串。disabled 禁用整个控件。"],
+  ],
+  transfer: [
+    ["options", "提供 id、label，设置 disabled 可锁定选项。"],
+    ["value / onChange", "右侧列表的 ID 数组。搜索后批量移动只处理当前可见且可选的记录。"],
+    ["titles / locale", "titles 分别设置两栏标题，locale 支持 zh 或 en。"],
+  ],
+  rate: [
+    ["value / onChange", "分数为数字，0 表示尚未评分。默认满分 5 分，max 可设置 1 到 10 颗星。"],
+    ["texts / showScore", "可传入从低到高的评价文案，或显示当前数值。"],
+    ["allowHalf / clearable", "开启半星后每次调节 0.5 分。默认再次选择当前分数可清空。"],
+    ["readOnly / disabled", "只读时可以聚焦并读取分数。禁用后跳过键盘焦点。"],
+  ],
+  carousel: [
+    ["items", "每一页包含稳定的 id、描述 label 和可渲染内容 content。"],
+    ["value / onChange", "受控模式下由外部维护当前页 ID。非受控模式可指定 defaultValue。"],
+    ["indicatorTrigger", "默认点击指示器切换，hover 可在悬停时切换。左右方向键和滑动同样可用。"],
+    ["autoPlay / interval / loop", "默认手动循环。可按毫秒指定自动切换间隔，默认 5000，最短 1500。"],
+  ],
+  collapse: [
+    ["items", "每项传入 id、title 和 content，可用 disabled 禁止切换。"],
+    ["accordion", "默认允许同时展开多项，开启后至多展开一项。"],
+    ["value / onChange", "已展开面板的 ID 数组。非受控模式使用 defaultValue 设置初始项。"],
+  ],
   button: [
     ["variant", "默认使用主题色。outline 为描边按钮，ghost 为透明按钮，destructive 用于危险操作。"],
     ["size", "常用尺寸为 xs、sm、default、lg。仅显示图标时使用 icon 并提供 aria-label。"],

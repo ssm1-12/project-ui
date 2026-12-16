@@ -11,7 +11,7 @@
   }
   .pf-page .pf-page-head h2::before {
     content: ""; position: absolute; inset-inline-start: 0; top: .23em; width: 4px; height: .92em;
-    border-radius: var(--ui-control-radius); background: var(--ui-primary);
+    border-radius: var(--ui-control-radius); background: linear-gradient(var(--ui-primary) 68%, transparent 68% 78%, var(--ui-accent) 78%);
   }
   .pf-page h3 { font-size: 15px; overflow-wrap: anywhere; font-weight: 700; line-height: 1.4; }
   .pf-count, .pf-muted, .pf-inline-label { color: var(--ui-muted); font-size: 12px; }

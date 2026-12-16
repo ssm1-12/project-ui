@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog } from "radix-ui";
-import { Check } from "lucide-react";
+import { Check, PanelsTopLeft } from "lucide-react";
 import {
   TaskBoardTemplate, DashboardTemplate, GateStatus, IntakeTemplate, ItemStatus, LedgerTemplate, WorkspaceHeader,
   type Gate, type PortfolioProject, type ProjectDraft, type ReviewItem,
@@ -14,7 +14,7 @@ type Detail =
   | { kind: "gate"; project: PortfolioProject; gate: Gate }
   | { kind: "item"; item: ReviewItem };
 
-export function Demo({ id, miniature = false, navigate }: { id: TemplateId; miniature?: boolean; navigate?: (id: TemplateId) => void }) {
+export default function Demo({ id, miniature = false, navigate }: { id: TemplateId; miniature?: boolean; navigate?: (id: TemplateId) => void }) {
   const [projects, setProjects] = useState(portfolio);
   const [items, setItems] = useState(reviewItems);
   const [detail, setDetail] = useState<Detail>();
@@ -32,7 +32,7 @@ export function Demo({ id, miniature = false, navigate }: { id: TemplateId; mini
   }
   const board = { projects, items, today, onOpenItem: openItem, onOpenGate: openGate };
   return <div className="ui-kit lab-demo">
-    <WorkspaceHeader title="工作台" sections={workspaceNav} account={{ name: "陈青" }}
+    <WorkspaceHeader title="工作台" mark={<PanelsTopLeft aria-hidden />} sections={workspaceNav} account={{ name: "陈青" }}
       current={id} onNavigate={(page) => navigate?.(page as TemplateId)} />
     {id === "dashboard" && <DashboardTemplate {...board} campaignTypes={campaignTypes}
       onOpenProject={(project) => setDetail({ kind: "project", project })} />}

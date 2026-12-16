@@ -1,0 +1,28 @@
+@scope (.ui-kit, .fusion-ui) {
+  .ui-carousel { position: relative; width: 100%; min-width: 0; border-radius: var(--ui-radius); }
+  .ui-carousel-frame { overflow: hidden; border-radius: inherit; background: var(--ui-surface); }
+  .ui-carousel-slide { touch-action: pan-y pinch-zoom; min-width: 0; }
+  .ui-carousel-slide img { display: block; max-width: 100%; }
+  .ui-carousel-controls, .ui-carousel-steps, .ui-carousel-controls button {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ui-carousel-controls { margin-top: 12px; gap: 12px; }
+  .ui-carousel-controls > button {
+    background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-border);
+    border-radius: 50%; width: 32px; height: 32px; flex: none; padding: 0;
+  }
+  .ui-carousel-controls > button:disabled { opacity: .46; }
+  .ui-carousel-controls > button:hover:not(:disabled) { border-color: var(--ui-primary); background: var(--ui-primary-soft); }
+  .ui-carousel-steps { min-width: 0; flex-wrap: wrap; }
+  .ui-carousel-steps button { min-height: 30px; padding: 0 5px; border-radius: 4px; }
+  .ui-carousel-steps button::before {
+    content: ""; width: 9px; height: 6px; border-radius: 5px; background: var(--ui-border);
+    transition: background-color .16s ease, width .16s ease;
+  }
+  .ui-carousel-steps button:hover::before { background: var(--ui-primary-line); }
+  .ui-carousel-steps button[aria-current=true]::before { width: 25px; background: var(--ui-accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-carousel-slide { animation: ui-kit-reveal .24s ease-out; }
+  }
+}
+@keyframes ui-kit-reveal { from { opacity: .6; transform: translateY(3px); } to { opacity: 1; transform: none; } }

@@ -1,24 +1,34 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Ellipsis, Folder, Plus, Search, TrendingUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Ellipsis, Folder, Plus, Search, TrendingUp, X, List, LayoutGrid, FileSpreadsheet } from "lucide-react";
 import { version } from "../package.json";
-import { Button, StatusTag, Input } from "../src";
+import { Alert, Button, Empty, Progress, Skeleton, StatusTag, Steps, Input } from "../src";
 import type { Theme } from "./theme";
+import { advancedArt } from "./AdvancedArt";
+import { searchPages } from "./search";
 import { Artwork } from "./Artwork";
 import { Reference } from "./Reference";
-import { Demo } from "./Demos";
-import { Preview, Title } from "./TemplatePage";
+import { Preview, Title, UsedIn, Workspace } from "./TemplatePage";
 import {
   categories, categoryIds, componentIds, components, templateIds, templateInfo,
   type Category, type ComponentId, type TemplateId,
 } from "./catalog";
 
-// Both tabs use the same TSX file, so the snippet cannot drift from the demo.
-const demos = import.meta.glob<{ default: ComponentType }>("../examples/components/*.tsx", { eager: true });
-
-const featured: ComponentId[] = ["button", "input", "choices", "status", "ring", "people", "table", "metrics"];
+const featured: ComponentId[] = ["cascader", "datetime", "carousel", "metrics", "progress", "steps"];
 
 function Specimen({ id }: { id: ComponentId }) {
+  if (Object.hasOwn(advancedArt, id)) return advancedArt[id as keyof typeof advancedArt];
   switch (id) {
+    case "alert": return <div className="lab-mini-state"><Alert title="更改已保存" tone="success" /></div>;
+    case "empty": return <div className="lab-mini-empty"><Empty title="暂无文件" /></div>;
+    case "progress": return <div className="lab-mini-progress">
+      <Progress label="文件上传" value={72} variant="circle" />
+      <div><Progress label="已处理" value={100} tone="success" /><Progress label="传输中" value={72} /></div>
+    </div>;
+    case "skeleton": return <div className="lab-mini-state"><Skeleton animated={false} rows={2} avatar /></div>;
+    case "steps": return <div className="lab-mini-steps"><Steps label="设置" value="configure" items={[
+      { id: "upload", title: "上传" }, { id: "configure", title: "配置" }, { id: "check", title: "核对" },
+    ]} /></div>;
+    case "tabs": return <div className="lab-mini-tabs"><b>概览</b><span>成员</span><span>历史</span><i /><i /></div>;
     case "button": return <div className="lab-mini-buttons">
       <Button type="button"><Plus size={15} />新增</Button><Button type="button" variant="outline">取消</Button>
       <Button type="button" size="icon" variant="outline" aria-label="更多"><Ellipsis /></Button>
@@ -47,17 +57,17 @@ function Specimen({ id }: { id: ComponentId }) {
       </svg>
     </div>;
     case "header": return <div className="lab-mini-header"><i/>首页<b>资料</b>成员<span /></div>;
-    case "item": return <div className="lab-mini-box"><Check size={21}/><span><b>整理评审意见</b><small>林夏 · 12 月 18 日</small></span></div>;
+    case "item": return <div className="lab-mini-box"><Check size={21}/><span><b>整理评审意见</b><small>林夏 · 12月18日</small></span></div>;
     case "gallery": return <div className="lab-mini-box"><TrendingUp size={20} /><b>查看全部</b><ArrowUpRight size={15}/></div>;
   }
 }
 
-function ComponentGrid({ ids }: { ids: ComponentId[] }) {
-  return <div className="lab-grid">{ids.map(id => {
-    const { label, en } = components[id];
+function ComponentGrid({ ids, list = false, large = false }: { ids: ComponentId[]; list?: boolean; large?: boolean }) {
+  return <div className={"lab-grid" + (list ? " lab-list" : "")} data-large={large}>{ids.map(id => {
+    const { label, en, summary, icon: Icon } = components[id];
     return <article className="lab-tile" key={id}>
-      <div className={"lab-specimen ui-kit lab-" + id} aria-hidden="true" inert><Specimen id={id} /></div>
-      <div className="lab-tile-label"><h3><a href={"#" + id}>{label}</a></h3><small>{en}</small><ArrowUpRight size={16} aria-hidden /></div>
+      {!list && <div className={"lab-specimen ui-kit lab-" + id} data-illustrated={Object.hasOwn(advancedArt, id)} aria-hidden inert><Specimen id={id} /></div>}
+      <div className="lab-tile-label">{list && <Icon size={18} />}<h3><a href={"#" + id}><span lang="en">{en}</span> <span>{label}</span></a></h3>{list && <p>{summary}</p>}<ArrowUpRight size={16} aria-hidden /></div>
     </article>;
   })}</div>;
 }
@@ -76,18 +86,20 @@ function Thumbnail({ id }: { id: TemplateId }) {
   }, []);
   return <div className={"lab-thumbnail thumb-" + id} aria-hidden inert>
     <div className="lab-thumb-window" ref={frame}><div className="lab-thumb-content" style={{ transform: "scale(" + scale + ")" }}>
-      <Demo id={id} miniature />
+      <Workspace id={id} miniature />
     </div></div>
   </div>;
 }
 
 export function Overview() {
+  const [category, setCategory] = useState<Category | "featured">("featured");
+  const selection = category === "featured" ? featured : componentIds.filter(key => components[key].group === category);
   return <>
     <section className="lab-hero">
       <div className="lab-hero-copy">
         <div className="lab-hero-stack"><span />React 19<i />TypeScript</div>
         <h1>UI 组件库<small>v{version}</small></h1>
-        <p>从基础控件到完整页面，预览交互并复制示例代码。</p>
+        <p>{componentIds.length} 个组件、{templateIds.length + 1} 个页面示例，支持主题定制。</p>
         <div className="lab-hero-actions">
           <a className="lab-primary" href="#components">浏览组件<ArrowRight size={16} /></a>
           <a className="lab-secondary" href="#guide">快速接入<ArrowUpRight size={15} /></a>
@@ -96,13 +108,24 @@ export function Overview() {
       <Artwork />
     </section>
     <section className="lab-section">
-      <div className="lab-section-heading"><h2>常用组件</h2>
+      <div className="lab-section-heading"><h2>组件一览</h2>
         <a href="#components">全部 {componentIds.length} 个组件 <ArrowRight size={15} /></a>
       </div>
-      <ComponentGrid ids={featured} />
+      <div className="lab-collections" role="group" aria-label="浏览分类">
+        <button aria-pressed={category === "featured"} onClick={() => setCategory("featured")}>精选</button>
+        {categoryIds.map(key => <button key={key} aria-pressed={category === key}
+          onClick={() => setCategory(key)}>{categories[key].label}</button>)}
+      </div>
+      <ComponentGrid ids={selection} large={selection.length === 6} />
     </section>
     <section className="lab-section">
       <div className="lab-section-heading"><h2>页面示例</h2></div>
+      <a href="#report" className="lab-report-link">
+        <span><FileSpreadsheet size={23}/></span>
+        <div><b>报表配置</b><p>用步骤条串起目录筛选、字段选择与 CSV 导出。</p></div>
+        <div className="lab-report-path" aria-hidden><span>筛选数据</span><i /><span>选择字段</span><i /><span>预览报表</span></div>
+        <ArrowUpRight size={18} />
+      </a>
       <div className="lab-examples">{templateIds.map(id => {
         const { label, summary, icon: Icon } = templateInfo[id];
         return <article className="lab-tile" key={id}>
@@ -118,16 +141,47 @@ export function Overview() {
 }
 
 export function ComponentIndex({ category }: { category?: Category }) {
+  const [query, setQuery] = useState("");
+  const [list, setList] = useState(false);
+  const filter = useRef<HTMLInputElement>(null);
+  function clearFilter() {
+    setQuery("");
+    filter.current?.focus();
+  }
+  const results = searchPages(query, "components").filter((id): id is ComponentId =>
+    Object.hasOwn(components, id) && (!category || components[id as ComponentId].group === category));
+  const count = category ? componentIds.filter(id => components[id].group === category).length : componentIds.length;
   return <>
-    <Title title={category ? categories[category].label : "全部组件"} />
+    <div className="lab-index-title">
+      <Title title={category ? categories[category].label : "全部组件"} english={category ? categories[category].en : "Components"} />
+      <div className="lab-index-tools">
+        <label className="lab-search-field"><Search size={16} />
+          <input ref={filter} aria-label="筛选组件" type="text" placeholder="名称或用途，如「轮播」" value={query}
+            onChange={e => setQuery(e.target.value)} onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === "Escape") setQuery("");
+              if (e.key === "Enter" && query && results.length) window.location.hash = results[0];
+            }} />
+          {query && <button aria-label="清空关键词" onClick={clearFilter}><X size={14}/></button>}
+        </label>
+        <div className="lab-preview-switch" role="group" aria-label="展示方式">
+          <button aria-label="卡片视图" title="卡片视图" aria-pressed={!list} onClick={() => setList(false)}><LayoutGrid size={16}/></button>
+          <button aria-label="列表视图" title="列表视图" aria-pressed={list} onClick={() => setList(true)}><List size={16}/></button>
+        </div>
+      </div>
+    </div>
     <nav className="lab-categories" aria-label="组件分类">
       <a href="#components" aria-current={!category ? "page" : undefined}>全部</a>
       {categoryIds.map(key => <a key={key} href={"#" + key} aria-current={key === category ? "page" : undefined}>{categories[key].label}</a>)}
     </nav>
-    {category ? <ComponentGrid ids={componentIds.filter(id => components[id].group === category)} /> :
+    {query && <p className="lab-empty" role="status">{count} 个组件中匹配 {results.length} 个</p>}
+    {!results.length ? <div className="ui-kit">
+      <Empty variant="search" title="未找到组件" description="试试组件名或用途，或切换到全部分类。"
+        action={<Button type="button" variant="outline" onClick={clearFilter}>清除筛选</Button>} />
+    </div> : (category || query) ? <ComponentGrid ids={results} list={list} large={!list && results.length === 6} /> :
       categoryIds.map(key => <section className="lab-section" key={key}>
         <div className="lab-section-heading"><h2>{categories[key].label}</h2></div>
-        <ComponentGrid ids={componentIds.filter(id => components[id].group === key)} />
+        <ComponentGrid ids={componentIds.filter(id => components[id].group === key)} list={list} large={!list && key === "select"} />
       </section>)}
   </>;
 }
@@ -135,10 +189,10 @@ export function ComponentIndex({ category }: { category?: Category }) {
 export function ComponentPage({ id, theme }: { id: ComponentId; theme: Theme }) {
   const { label, en, summary, group } = components[id];
   const file = "components/" + en + ".tsx";
-  const Example = demos["../examples/" + file].default;
   return <>
     <Title title={label} english={en} summary={summary} />
-    <Preview file={file} theme={theme} compact><Example /></Preview>
+    <Preview file={file} theme={theme} compact />
+    <UsedIn id={id} />
     <Reference id={id} />
     <section className="lab-section">
       <div className="lab-section-heading"><h2>{categories[group].label}</h2><a href="#components">全部组件 <ArrowRight size={15} /></a></div>

@@ -34,7 +34,7 @@
   .pf-header-content nav button[aria-current="page"] { color: var(--ui-ink-strong); font-weight: 700; }
   .pf-header-content nav button[aria-current="page"]::after {
     position: absolute; content: ""; inset: auto 10% 0; height: 3px;
-    background: var(--ui-primary); border-radius: var(--ui-pill-radius);
+    background: linear-gradient(105deg, var(--ui-primary) 79%, var(--ui-surface) 79% 83%, var(--ui-accent) 83%); border-radius: var(--ui-pill-radius);
   }
   .pf-header-content nav button:focus-visible { outline-offset: -4px; }
   .pf-header-end {

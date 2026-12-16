@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { ArrowUpRight, Check, Copy, Search, X } from "lucide-react";
-import { pages, pageIds, isTemplate, templateInfo, type PageId } from "./catalog";
+import { pages, isComponent, type PageId } from "./catalog";
+import { searchPages } from "./search";
 
 export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const origin = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -34,12 +35,7 @@ export function SearchBody({ go }: { go: (page: PageId) => void }) {
   const list = useId();
   const [query, setQuery] = useState("");
   const [index, select] = useState(0);
-  const term = query.normalize("NFKC").trim().toLowerCase();
-  const entries = pageIds.filter(id => {
-    const page = pages[id];
-    return [id, page.label, page.en, page.group, isTemplate(id) ? templateInfo[id].api : ""]
-      .join(" ").toLowerCase().includes(term);
-  });
+  const entries = searchPages(query);
   const active = entries[index] && list + index;
   useEffect(() => {
     if (active) document.getElementById(active)?.scrollIntoView({ block: "nearest" });
@@ -47,7 +43,7 @@ export function SearchBody({ go }: { go: (page: PageId) => void }) {
   return <>
     <label className="lab-search-field"><Search size={18} />
       <input autoFocus aria-label="搜索组件和示例" role="combobox" aria-expanded="true" aria-controls={list}
-        aria-activedescendant={active} autoComplete="off" value={query} placeholder="搜索名称或组件名"
+        aria-activedescendant={active} autoComplete="off" value={query} placeholder="搜索中英文名称或用途，如「多选」"
         onChange={e => { setQuery(e.target.value); select(0); }}
         onKeyDown={e => {
           if (e.nativeEvent.isComposing || !entries.length) return;
@@ -63,7 +59,7 @@ export function SearchBody({ go }: { go: (page: PageId) => void }) {
         const { icon: Icon, label, group } = pages[id];
         return <button key={id} id={list + i} role="option" tabIndex={-1} data-active={i === index}
           aria-selected={i === index} onPointerMove={() => select(i)} onClick={() => go(id)}>
-          <Icon size={16} /><strong>{label}</strong><small>{group}</small><ArrowUpRight size={14} />
+          <Icon size={16} /><strong>{isComponent(id) && <span lang="en">{pages[id].en} </span>}{label}</strong><small>{group}</small><ArrowUpRight size={14} />
         </button>;
       })}
     </div>

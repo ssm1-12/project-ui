@@ -1,0 +1,39 @@
+@scope (.ui-kit, .fusion-ui) {
+  .ui-steps { container: steps / inline-size; display: flex; gap: 12px; list-style: none; padding: 0; margin: 0; }
+  .ui-steps li { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .ui-steps li:last-child { flex: 0 1 auto; }
+  .ui-steps li:not(:last-child)::after { content: ""; height: 2px; flex: 1; background: var(--ui-border); }
+  .ui-steps li[data-done=true]::after { background: var(--ui-primary); }
+  .ui-steps li > :is(button, div) {
+    display: flex; align-items: center; text-align: start; gap: 9px; padding: 0; min-width: 0;
+    color: var(--ui-muted); border-radius: var(--ui-control-radius); overflow-wrap: anywhere;
+  }
+  .ui-step-marker {
+    width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%;
+    background: var(--ui-field); box-shadow: inset 0 0 0 1px var(--ui-border); font-weight: 650;
+  }
+  .ui-steps li[aria-current=step] > :is(button, div) { color: var(--ui-ink); font-weight: 650; }
+  .ui-steps li[aria-current=step] .ui-step-marker { color: var(--ui-on-primary); background: var(--ui-primary); box-shadow: none; }
+  .ui-steps li[data-done=true] .ui-step-marker { background: var(--ui-primary-soft); color: var(--ui-primary-ink); box-shadow: inset 0 0 0 1px var(--ui-primary-line); }
+  .ui-steps small { display: block; margin-top: 3px; font-weight: 400; color: var(--ui-muted); font-size: 12px; }
+  .ui-steps button:disabled { opacity: .52; cursor: not-allowed; }
+  .ui-steps button:not(:disabled):hover { color: var(--ui-accent); }
+  @container steps (max-width: 490px) {
+    .ui-steps li, .ui-steps li:last-child { flex: 1; justify-content: center; position: relative; }
+    .ui-steps li > :is(button, div) { flex-direction: column; text-align: center; gap: 5px; font-size: 12px; align-self: flex-start; }
+    .ui-steps li:not(:last-child)::after { position: absolute; top: 14px; width: calc(100% - 32px); left: calc(50% + 22px); }
+    .ui-steps small { display: none; }
+  }
+  .ui-tabs > [role=tablist] {
+    display: flex; gap: 20px; overflow-x: auto; scrollbar-width: thin; box-shadow: inset 0 -1px var(--ui-border);
+  }
+  .ui-tabs [role=tab] {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 4px;
+    white-space: nowrap; color: var(--ui-muted); border-bottom: 3px solid transparent;
+  }
+  .ui-tabs [role=tab]:focus-visible { outline-offset: -3px; }
+  .ui-tabs [role=tab]:hover:not(:disabled) { color: var(--ui-accent); }
+  .ui-tabs [role=tab]:disabled { opacity: .55; }
+  .ui-tabs [role=tab][aria-selected=true] { color: var(--ui-ink); font-weight: 650; border-color: var(--ui-primary); }
+  .ui-tabs > [role=tabpanel] { padding-top: 18px; }
+}

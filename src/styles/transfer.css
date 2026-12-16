@@ -1,0 +1,64 @@
+@scope (.ui-kit, .fusion-ui) {
+  .pf-transfer { container: ui-kit-transfer / inline-size; width: 100%; min-width: 0; }
+  .pf-transfer-layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: clamp(12px, 2.5cqi, 24px); align-items: center;
+  }
+  .pf-transfer-pane {
+    min-width: 0; align-self: stretch; background: var(--ui-surface);
+    border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-panel-shadow);
+  }
+  .pf-transfer-pane label {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    overflow-wrap: anywhere; user-select: none;
+  }
+  .pf-transfer-pane label:has(:disabled) { cursor: default; }
+  .pf-transfer-pane input[type=checkbox] {
+    flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ui-primary);
+  }
+  .pf-transfer-header {
+    min-height: 46px; padding: 10px 16px; border-bottom: 1px solid var(--ui-border);
+    color: var(--ui-ink-strong); font-size: 14px; font-weight: 650;
+  }
+  .pf-transfer-header small {
+    flex: none; min-width: 24px; padding: 2px 8px; margin-inline-start: auto;
+    background: var(--ui-canvas); border-radius: var(--ui-pill-radius); color: var(--ui-muted);
+    font-size: 12px; font-weight: 550; font-variant-numeric: tabular-nums; text-align: center;
+  }
+  .pf-transfer-pane:last-child .pf-transfer-header small {
+    background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-surface));
+    color: color-mix(in srgb, var(--ui-accent) 80%, var(--ui-ink-strong));
+  }
+  .pf-transfer-search { position: relative; margin: 12px 12px 6px; }
+  .pf-transfer-search svg {
+    position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--ui-muted); pointer-events: none;
+  }
+  .pf-transfer-search input { padding-inline-start: 32px; font-size: 13px; background: var(--ui-field); }
+  .pf-transfer-search input:focus { background: var(--ui-surface); border-color: var(--ui-primary-line); }
+  .pf-transfer-list {
+    height: 216px; overflow-y: auto; overscroll-behavior: contain;
+    padding-inline: 8px; margin-bottom: 8px; scrollbar-width: thin;
+  }
+  .pf-transfer-list label {
+    min-height: 36px; padding: 6px 8px; border-radius: var(--ui-control-radius);
+  }
+  .pf-transfer-list label:has(:enabled:not(:checked)):hover { background: var(--ui-field); }
+  .pf-transfer-list label:has(input:checked) { background: var(--ui-primary-soft); }
+  .pf-transfer-list label:has(:disabled) { color: var(--ui-muted); }
+  .pf-transfer-list svg { flex: none; margin-inline-start: auto; }
+  .pf-transfer-list p {
+    display: grid; place-items: center; min-height: 100%; text-align: center;
+    padding: 12px; overflow-wrap: anywhere; color: var(--ui-muted);
+  }
+  .pf-transfer-actions { display: grid; gap: 10px; }
+  .pf-transfer-actions [data-slot=button] { font-size: 13px; height: 34px; font-weight: 550; }
+  .pf-transfer-actions [data-variant=outline]:enabled:hover { border-color: var(--ui-primary-line); }
+  @container ui-kit-transfer (max-width: 520px) {
+    .pf-transfer-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .pf-transfer-actions { display: flex; justify-content: center; flex-wrap: wrap; }
+    .pf-transfer-actions svg { transform: rotate(90deg); }
+    .pf-transfer-list { height: 160px; }
+    .pf-transfer-list label { min-height: 40px; }
+  }
+}

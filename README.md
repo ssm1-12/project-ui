@@ -1,6 +1,6 @@
 # UI 组件库
 
-`@project-ui/react` 是面向 React 19 和 TypeScript 的本地组件库。展示站提供 **14 个组件示例、4 个页面示例和 4 种主题**。组件可单独引入，页面示例展示如何组合它们。
+`@project-ui/react` 是面向 React 19 和 TypeScript 的本地组件库。展示站提供 **26 个组件示例、5 个页面示例和 5 套主题**。组件可单独引入，页面示例展示如何组合它们。
 
 ## 浏览示例
 
@@ -11,14 +11,18 @@ npm ci
 npm run dev
 ```
 
-打开 [总览](http://127.0.0.1:5189/)，按 ⌘ K 或 Ctrl K 搜索组件。点击 [样式基础](http://127.0.0.1:5189/#foundations) 中的色卡可复制颜色。选择主题后，示例的“使用代码”会带上对应的主题配置。
+打开 [总览](http://127.0.0.1:5189/)，用 ⌘ K 或 Ctrl K 按中英文名称或用途搜索，例如“半星”“轮播”或“多选”。在 [全部组件](http://127.0.0.1:5189/#components) 中切换卡片与列表，或按分类筛选。桌面端可把示例容器限制到 375 或 768 像素，实际宽度不会超过当前可用空间。点击“重置示例”恢复初始数据。
+
+[样式基础](http://127.0.0.1:5189/#foundations) 提供主题试用和局部 CSS 复制，可调整控件和面板圆角。展示站首次使用经典黄红，后续沿用浏览器中的主题选择。复制组件示例时包含当前主题，试调的圆角需另行复制 CSS。
 
 | 分类 | 可用示例 |
 | --- | --- |
 | [基础控件](http://127.0.0.1:5189/#basic) | 按钮、输入框、多行文本、卡片 |
-| [选择与筛选](http://127.0.0.1:5189/#select) | 选项组、搜索选择器、人员选择 |
+| [表单选择](http://127.0.0.1:5189/#select) | 搜索选择器、人员选择、级联选择器、日期时间选择器、穿梭框、评分 |
 | [数据展示](http://127.0.0.1:5189/#data) | 状态标签、指标卡、环形图、表格 |
-| [组合组件](http://127.0.0.1:5189/#patterns) | 工作区导航、事项卡片、记录弹窗 |
+| [导航与切换](http://127.0.0.1:5189/#navigation) | 标签页、步骤条、选项组、工作区导航 |
+| [反馈与状态](http://127.0.0.1:5189/#feedback) | 提示条、进度条、空状态、骨架屏 |
+| [组合组件](http://127.0.0.1:5189/#patterns) | 走马灯、折叠面板、事项卡片、记录弹窗 |
 
 完整 ZIP 包含预构建的 `site/`，解压后也可只用 Python 3 运行展示站。
 
@@ -31,7 +35,7 @@ python3 -m http.server 5189 --bind 127.0.0.1 --directory site
 如需自行打包，在组件库目录执行 `npm pack`。将生成的安装包复制到目标项目，在目标项目目录执行安装。
 
 ```sh
-npm install ./project-ui-react-0.3.0.tgz
+npm install ./project-ui-react-0.4.0.tgz
 ```
 
 在应用入口引入一次 CSS。在任意 `.ui-kit` 容器中使用组件，无需配置 Tailwind。
@@ -41,16 +45,20 @@ import { Button, StatusTag } from "@project-ui/react";
 import "@project-ui/react/styles.css";
 
 export default function Actions() {
-  return <div className="ui-kit" data-ui-theme="teal">
+  return <div className="ui-kit" data-ui-theme="shell">
     <StatusTag label="待提交" color="var(--ui-light-yellow)" variant="soft" />
     <Button type="submit">提交</Button>
   </div>;
 }
 ```
 
-主题可选 `amber`、`blue`、`teal`、`violet`。详见 [样式规范](./DESIGN.md)、[可直接运行的组件代码](./examples/components) 和 [公开入口](./src/index.ts)。
+在已有项目中，未设置主题时继续使用 `amber`。可设置 `shell`（经典黄红）、`blue`、`teal` 或 `violet`。详见 [样式规范](./DESIGN.md)、[可直接运行的组件代码](./examples/components) 和 [公开入口](./src/index.ts)。
 
 ## 从组件组合页面
+
+[报表配置](http://127.0.0.1:5189/#report) 是一个完整的 [组合示例](./examples/ReportExample.tsx)。它用 Steps 组织三个步骤，Cascader 与 DateTimePicker 筛选记录，Transfer 决定列及顺序，Table 预览同一份 CSV 数据。可选“运营 / 使用手册”，将截止时间改为 2026-12-12 10:30，结果只包含“新手指南”。下载仅使用浏览器内的示例数据。
+
+下面四个页面同时提供完整工作台和可直接复用的独立示例。“示例代码”对应“独立示例”页签。组件详情和使用它的页面可以互相跳转。
 
 | 预览 | 组件与接入要点 |
 | --- | --- |
