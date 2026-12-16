@@ -186,6 +186,10 @@ function Install({ id }: { id: SkillId }) {
     <p>解压后把 <code>{id}</code> 文件夹放入 <code>~/.codex/skills/</code>，检查入口文件。</p>
     <code className="lab-skill-path">~/.codex/skills/{id}/SKILL.md</code>
     <p>在新会话中粘贴启动语，并附上相关材料。</p>
+    {id === "rapid-app-engineering" && <>
+      <p>辅助脚本需要 Python 3.9 或更高版本。在技能目录运行以下命令可检查安装内容。</p>
+      <code className="lab-skill-path">python3 scripts/validate_skill.py</code>
+    </>}
     {id === "antigravity-codex" && <p>一个命令包含四种工作流。下载包仅含技能说明和参考文件，自动派单与归档需另行接入原版插件。</p>}
     {id === "project-demo" && <p>生成原型需 Python 3.9 或更高版本。打开 <code>index.html</code> 试用，保留 <code>brief.json</code> 和 <code>review.md</code> 供下一轮改版使用。</p>}
   </details>;

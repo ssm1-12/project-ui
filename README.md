@@ -19,7 +19,7 @@
 | [Antigravity × Codex](http://127.0.0.1:5189/#skills/antigravity-codex) | 用 `$antigravity-codex` 选择交互设计、任务编排、体验验收或决策记录 |
 | [Databricks 迁移转写](http://127.0.0.1:5189/#skills/databricks-sp-migration) | 用 `$databricks-sp-migration` 核定派工范围、转写 Synapse 存储过程、审查 Raw JSON 处理流程 |
 | [AI 摘要工具包](http://127.0.0.1:5189/#skills/ai-summary-toolkit) | 用 `$ai-summary-toolkit` 提炼决定和行动项，核对原文、版本与冲突 |
-| [rapid-engineering 部署方案](http://127.0.0.1:5189/#skills/rapid-engineering) | 用 `$rapid-engineering` 按变更范围规划预检、发布、验收和回滚 |
+| [Rapid App Engineering](http://127.0.0.1:5189/#skills/rapid-app-engineering) | 用 `$rapid-app-engineering` 初始化全栈应用、开发功能、准备 Docker 部署或只读审查工程 |
 | [壳牌宣传片生成](http://127.0.0.1:5189/#skills/shell-promo) | 用 `$shell-promo` 编排产品分镜、录音稿与字幕，按授权素材合成审阅样片 |
 
 ### 配套工具与样例
@@ -28,7 +28,7 @@
 
 - [迁移转写](skills/databricks-sp-migration/SKILL.md) 的 `python3 scripts/check_notebook.py example.sql` 可只读检查指定 SQL Notebook 的源格式。数据结果和写入语义需另行核对。
 - [AI 摘要](skills/ai-summary-toolkit/SKILL.md) 的 `python3 scripts/check_summary.py examples/brief.json --render` 核对证据摘录与版本，生成可审阅的摘要。来源冲突会在示例中并列呈现。
-- [部署方案](skills/rapid-engineering/SKILL.md) 提供[交接单](skills/rapid-engineering/assets/plan.md)和[离线更新推演](skills/rapid-engineering/examples/frontend.md)。可根据目标环境裁剪。使用技能不会连接主机或触发发布。
+- [Rapid App Engineering](skills/rapid-app-engineering/SKILL.md) 提供 `init`、`develop`、`deploy` 和 `audit` 四种模式。解压后保留整个目录，在技能目录中执行 `python3 scripts/validate_skill.py .` 可检查文件与引用。另附 [AGENTS 生成器](skills/rapid-app-engineering/scripts/generate_agents.py)和[只读结构检查器](skills/rapid-app-engineering/scripts/audit_project.py)。原包的 [LICENSE](skills/rapid-app-engineering/LICENSE) 尚未选定发布许可。
 - [宣传片生成](skills/shell-promo/SKILL.md) 的 `python3 scripts/assemble.py examples/storyboard.json --out review` 将九个镜头编排成 65 秒的分镜表、旁白稿和 SRT 字幕。合成静帧样片需准备完整画帧和 FFmpeg，配音另需 ffprobe。详见[组装说明](skills/shell-promo/references/assembly.md)。
 
 ### 原型设计

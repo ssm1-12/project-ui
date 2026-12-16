@@ -1,4 +1,0 @@
-interface:
-  display_name: "rapid-engineering 部署方案"
-  short_description: "根据版本差异和目标环境编制发布、预检、切换验收与回滚交接方案"
-  default_prompt: "请用 $rapid-engineering 根据变更记录和目标环境说明编写部署方案，标明证据缺口与回滚条件，只做方案。"

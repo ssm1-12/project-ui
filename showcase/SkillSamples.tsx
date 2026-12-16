@@ -35,13 +35,13 @@ const samples = {
       { term: "下一步", value: [action?.owner, action?.due, action?.text].filter(Boolean).join(" · ") || "待确认" },
     ],
   },
-  "rapid-engineering": {
-    title: "离线更新预约列表",
+  "rapid-app-engineering": {
+    title: "任务管理系统 · 从搭建到审查",
     rows: [
-      { term: "当前判断", value: "可准备制品，运行版本未核实前暂停切换。" },
-      { term: "预检", value: "保留旧服务，在隔离入口核对版本、页面资源和登录。" },
-      { term: "切换后", value: "从测试入口打开两条不同预约，逐条核对场地与编号，返回后检查筛选条件。" },
-      { term: "恢复", value: "正式入口仍加载旧资源且无法及时修复时，切回原应用和配置，保留新增预约。" },
+      { term: "init", value: "用 FastAPI 和 React 搭建项目，新建一条任务，刷新列表后仍能看到它。" },
+      { term: "develop", value: "增加负责人筛选和分页，核对查询结果、翻页和空列表。" },
+      { term: "deploy", value: "按实际服务编写 Compose 配置，准备预检、更新和回滚步骤。" },
+      { term: "audit", value: "只读核查任务权限、接口契约和迁移风险，按优先级列出证据。" },
     ],
   },
   "shell-promo": {

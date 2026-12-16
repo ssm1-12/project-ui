@@ -64,7 +64,7 @@ class Distribution(unittest.TestCase):
     def test_only_catalog_downloads_and_one_antigravity_entry(self):
         entries = json.loads((SKILL.parent / "registry.json").read_text(encoding="utf-8"))["entries"]
         self.assertEqual(set(entries), {"project-demo", "prototype-design", "antigravity-codex",
-                                        "ai-summary-toolkit", "databricks-sp-migration", "rapid-engineering", "shell-promo"})
+                                        "ai-summary-toolkit", "databricks-sp-migration", "rapid-app-engineering", "shell-promo"})
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             prepare(root)
@@ -143,13 +143,15 @@ class Distribution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             prepare(root)
-            for name in ("databricks-sp-migration", "ai-summary-toolkit", "rapid-engineering", "shell-promo"):
+            for name in ("databricks-sp-migration", "ai-summary-toolkit", "rapid-app-engineering", "shell-promo"):
                 with self.subTest(name=name), ZipFile(root / (name + ".zip")) as bundle:
                     self.assertIsNone(bundle.testzip())
                     for member in bundle.namelist():
                         self.assertTrue(member.startswith(name + "/"))
                         self.assertNotIn("..", Path(member).parts)
-                        self.assertIn(Path(member).suffix, {".md", ".yaml", ".py", ".json"})
+                        if member not in ("rapid-app-engineering/LICENSE",
+                                          "rapid-app-engineering/assets/config/settings.example.toml"):
+                            self.assertIn(Path(member).suffix, {".md", ".yaml", ".py", ".json"})
                         self.assertEqual(bundle.read(member), (SKILL.parent / member).read_bytes())
                         self.assertNotRegex(bundle.read(member).decode(), r"(?i)/Users/|/var/folders/|wxid_|xwechat_files")
                     bundle.extractall(root)
@@ -219,3 +221,70 @@ class Distribution(unittest.TestCase):
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn("seconds", failed.stderr)
             self.assertFalse((root / "failed").exists())
+
+    def test_rapid_full_skill_and_isolated_project_helpers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root)
+            name = "rapid-app-engineering"
+            with ZipFile(root / (name + ".zip")) as bundle:
+                paths = [Path(path) for path in bundle.namelist()]
+                self.assertEqual(len(paths), 22)
+                self.assertEqual(sum(path.parent.name == "references" for path in paths), 9)
+                self.assertEqual(sum("assets" in path.parts for path in paths), 6)
+                self.assertIn(Path(name) / "LICENSE", paths)
+                bundle.extractall(root)
+
+            skill = root / name
+            project = root / "test project"
+
+            def run(script, *args):
+                return subprocess.run([sys.executable, "-B", skill / "scripts" / script, *args],
+                                      cwd=root, capture_output=True, text=True)
+
+            valid = run("validate_skill.py", skill)
+            self.assertEqual(valid.returncode, 0, valid.stderr + valid.stdout)
+            generate = ("generate_agents.py", "--project-dir", project, "--backend", "FastAPI",
+                        "--frontend", "React", "--database", "PostgreSQL", "--migration-tool", "Alembic")
+            existing = project / "frontend/AGENTS.md"
+            existing.parent.mkdir(parents=True)
+            existing.write_text("Keep", encoding="utf-8")
+            self.assertNotEqual(run(*generate).returncode, 0)
+            self.assertEqual(existing.read_text(encoding="utf-8"), "Keep")
+            self.assertFalse((project / "AGENTS.md").exists())
+            self.assertFalse((project / "backend").exists())
+            existing.unlink()
+            result = run(*generate)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            files = {path.relative_to(project): path.read_bytes() for path in project.rglob("*.md")}
+            self.assertEqual(set(files), {Path("AGENTS.md"), Path("backend/AGENTS.md"), Path("frontend/AGENTS.md")})
+            self.assertIn(b"FastAPI", files[Path("backend/AGENTS.md")])
+            self.assertIn(b"React", files[Path("frontend/AGENTS.md")])
+            audit = run("audit_project.py", project)
+            self.assertEqual(audit.returncode, 0, audit.stderr)
+            self.assertIn("PASS root AGENTS.md", audit.stdout)
+            self.assertIn("GAP  README.md", audit.stdout)
+            self.assertEqual({path.relative_to(project): path.read_bytes()
+                              for path in project.rglob("*") if path.is_file()}, files)
+
+            (skill / "agents/openai.yaml").unlink()
+            incomplete = run("validate_skill.py", skill)
+            self.assertNotEqual(incomplete.returncode, 0)
+            self.assertIn("agents/openai.yaml", incomplete.stdout)
+
+            wrong = root / "wrong-types"
+            (wrong / "README.md").mkdir(parents=True)
+            (wrong / "backend").touch()
+            audit = run("audit_project.py", wrong)
+            self.assertIn("GAP  backend directory", audit.stdout)
+            self.assertIn("GAP  README.md", audit.stdout)
+            self.assertNotEqual(run("audit_project.py", wrong / "backend").returncode, 0)
+
+    def test_unknown_file_at_previous_skill_path_is_protected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "rapid-engineering.zip"
+            old.write_bytes(b"not a generated package")
+            with self.assertRaisesRegex(ValueError, "rapid-engineering.zip"):
+                prepare(root)
+            self.assertEqual(old.read_bytes(), b"not a generated package")

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rapid App Engineering"
+  short_description: "搭建全栈应用、迭代业务功能、准备 Docker 部署与只读工程审查"
+  default_prompt: "请用 $rapid-app-engineering 根据当前任务选择 init、develop、deploy 或 audit 模式，沿用项目约定，说明改动范围和实际验证结果。"

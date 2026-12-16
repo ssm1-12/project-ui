@@ -424,7 +424,7 @@ test("Skills have their own entry, discoverable downloads and two project demos"
   const directory = render(Skills, {});
   assert.equal(directory.match(/class="sk-card"/g).length, skillIds.length);
   assert.deepEqual(skillIds, ["project-demo", "prototype-design", "antigravity-codex",
-    "databricks-sp-migration", "ai-summary-toolkit", "rapid-engineering", "shell-promo"]);
+    "databricks-sp-migration", "ai-summary-toolkit", "rapid-app-engineering", "shell-promo"]);
   assert.doesNotMatch(directory, /<footer|原型与验证|团队自研|研发协作|lukaixin/);
   assert.ok(home.includes(skillIds.length + " 个技能"));
   assert.doesNotMatch(directory, /<textarea|<iframe/);
@@ -484,7 +484,7 @@ test("New skill drawers use their own samples, commands and task-specific search
   for (const [id, query, example] of [
     ["databricks-sp-migration", "Lakebridge", "MERGE"],
     ["ai-summary-toolkit", "会议纪要", "开放日"],
-    ["rapid-engineering", "回滚", "离线更新"],
+    ["rapid-app-engineering", "全栈应用工程", "任务管理系统"],
     ["shell-promo", "分镜", "01:00"],
   ]) {
     const info = skillInfo(id);
@@ -493,7 +493,7 @@ test("New skill drawers use their own samples, commands and task-specific search
     assert.ok(!searchPages("门店").includes("skills/" + id));
     assert.doesNotMatch(detail, /<iframe|GitHub 源码|门店开业|体验原型|项目组合看板|[$]project-demo/);
     assert.ok(detail.includes('aria-controls="example-' + id + '"'));
-    assert.equal(info.workflows.length, 3);
+    assert.equal(info.workflows.length, id === "rapid-app-engineering" ? 4 : 3);
     for (const [index, flow] of info.workflows.entries()) {
       const draft = { current: index, texts: info.workflows.map(w => info.en + " " + w.prompt) };
       const state = render(SkillDetail, { id, drafts: { current: { [id]: draft } } });
@@ -501,6 +501,24 @@ test("New skill drawers use their own samples, commands and task-specific search
       assert.ok(state.includes(draft.texts[index]));
     }
     assert.ok(render(SkillSample, { id }).includes(example));
+  }
+});
+
+test("Rapid App Engineering routes all four modes through one installable skill", async () => {
+  const { skillInfo, skillIds, isSkillPage } = await vite.ssrLoadModule("/showcase/skillCatalog.ts");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const id = "rapid-app-engineering";
+  assert.deepEqual(skillIds.filter(key => key.startsWith("rapid-")), [id]);
+  assert.ok(!isSkillPage("skills/rapid-engineering"));
+  const info = skillInfo(id);
+  assert.equal(info.label, "Rapid App Engineering");
+  assert.deepEqual(info.workflows.map(w => w.label), ["项目初始化", "功能开发", "部署交付", "只读审查"]);
+  for (const [i, mode] of ["init", "develop", "deploy", "audit"].entries()) {
+    assert.ok(info.workflows[i].prompt.includes(" " + mode + " "));
+    assert.ok(searchPages(mode).includes("skills/" + id));
+  }
+  for (const query of ["$rapid-app-engineering", "Rapid App Engineering", "rapid-engineering", "$rapid-engineering", "Docker Compose", "FastAPI", "只读审查"]) {
+    assert.equal(searchPages(query)[0], "skills/" + id);
   }
 });
 

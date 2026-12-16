@@ -1,0 +1,9 @@
+# API contracts
+
+Design endpoints around distinct business resources and operations: queries read only the required data, creation creates, updates change the targeted resource, and deletion deletes the targeted resource. Use suitable HTTP methods, targeted request/response bodies and status codes. Do not implement unrelated CRUD actions or refresh the entire application dataset through a single catch-all endpoint. After login, load the data each page needs through appropriate query endpoints; sequence dependent requests and parallelize independent ones where appropriate. After a mutation, update local state from its response or refresh the affected resource, not all data by default. A purpose-built aggregation endpoint is acceptable when a concrete screen and measured needs justify it; keep writes separate. Avoid inventing unnecessary endpoints or breaking an existing contract without explicit consideration.
+
+Document public HTTP behavior in OpenAPI/Swagger when the stack supports it. Specify request validation, response schemas, status codes, authentication, and representative errors. Version only when compatibility requirements justify it.
+
+Use a consistent response convention within a project. If using an envelope, keep success, error code, human-safe message, trace/correlation identifier when available, and data semantics stable. Do not wrap binary downloads or streaming responses merely for uniformity. Centralize exception-to-error mapping.
+
+For collection endpoints, use explicit page/size (or cursor) semantics, validate bounds, return total/count only when it is meaningful and affordable, and document sort/filter behavior. Never silently convert missing, unknown, or null business values to zero. Make backward-incompatible contract changes explicit and update frontend callers, tests, and docs together.

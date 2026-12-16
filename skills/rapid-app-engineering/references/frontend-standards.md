@@ -1,0 +1,11 @@
+# Frontend standards
+
+Agree the target customer display resolutions, browser zoom and OS display scaling when known; otherwise document assumptions and verify common desktop viewport sizes as well as the development machine. Design the page so browser-native zoom scales text, controls and layout coherently, while retaining usable content and avoiding unintended component squeezing, overlap, clipped controls and inaccessible actions. Native zoom also changes the effective CSS viewport and may trigger reflow or scrolling: it cannot guarantee a fixed composition fills every resolution. Use appropriate responsive layout and minimum usable widths; only use a fixed-design canvas or uniform whole-canvas scaling when the product explicitly requires it and its overflow, input alignment, readability and accessibility have been tested. Never disable browser zoom or rely on CSS zoom/transform as a universal fix. Verify representative pages at 100%, 125%, 150% and 200% browser zoom and at agreed customer viewport/resolution and OS scaling when available; check dialogs, tables, scrolling and core interactions. State untested combinations and report evidence instead of claiming universal compatibility.
+
+Use a stable supported Vue or React toolchain selected by the user or existing project. Keep environment-specific API base URLs outside source code, document their names, and never embed real secrets in browser bundles.
+
+Use one shared request client for base URL, authentication headers, timeout, response/error normalization, and interceptors. Do not scatter raw fetch/axios configuration across pages. Keep endpoint types or interfaces close to the API client; update them with contract changes.
+
+Pages orchestrate UI state; reusable components represent repeated UI; API modules contain transport calls. Choose a state library only when shared state needs it. Handle loading, empty, validation, and failed-request states deliberately. Do not claim an API integration works until the browser/client request has actually been exercised or clearly marked unverified.
+
+For changed frontend work, run relevant lint/type checks, tests where present, and a production build. Verify the API base URL and CORS behavior when integration is in scope.

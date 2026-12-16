@@ -1,0 +1,18 @@
+# Commit this file; copy it to settings.toml or the project-defined local config file.
+# Values below are illustrative placeholders only. Never commit populated credentials.
+
+[app]
+environment = "development"
+host = "127.0.0.1"
+port = 8000
+
+[database]
+url = "postgresql://app_user:CHANGE_ME@127.0.0.1:5432/app_db"
+
+[security]
+secret_key = "CHANGE_ME_USE_A_SECRET_MANAGER_OR_LOCAL_UNTRACKED_VALUE"
+allowed_origins = ["http://localhost:5173"]
+
+[external]
+api_base_url = "https://example.invalid"
+api_key = "CHANGE_ME"

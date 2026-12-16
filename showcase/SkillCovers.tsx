@@ -53,7 +53,7 @@ function Summary({ paper, accent, edge }: Paint) {
   </g>;
 }
 
-function Deployment({ paper, accent, edge }: Paint) {
+function AppEngineering({ paper, accent, edge }: Paint) {
   return <g transform="translate(9 10) scale(.94)">
     <g transform="translate(167 72)">
       {[62, 31, 0].map(offset => <g key={offset} transform={`translate(0 ${offset})`}>
@@ -63,8 +63,16 @@ function Deployment({ paper, accent, edge }: Paint) {
         <path d="m-91 22 40 20" stroke="#407986" strokeWidth="5" />
         <circle cx="-31" cy="52" r="3.6" fill="#097465" />
       </g>)}
-      <g transform="matrix(.98 .49 -1 .5 6 -5)" stroke="#11687d" strokeWidth="9">
-        <path d="M0 13v-42m-18 17 18-18 18 18M-31 9v17h62V9" />
+      <g transform="matrix(1 -.5 1 .5 -113 0)">
+        <g fill="#167a88">
+          {[13, 23, 33].map(x => <circle key={x} cx={x} cy="13" r="3.5" />)}
+        </g>
+        <path d="M47 13h62" stroke="#8ec8d4" strokeWidth="6" />
+        <rect x="8" y="25" width="25" height="69" rx="5" fill="#8ec8d4" />
+        <path d="M15 37h11m-11 11h11m-11 11h8" stroke="#237689" strokeWidth="4" />
+        <rect x="40" y="25" width="75" height="69" rx="6" fill="#115263" />
+        <path d="m61 47-11 12 11 12m33-24 11 12-11 12" stroke="white" strokeWidth="7" />
+        <path d="m83 39-11 40" stroke="#54f4d7" strokeWidth="7" />
       </g>
     </g>
     <g transform="translate(256 137) rotate(11)">
@@ -95,7 +103,7 @@ function Film({ accent, edge }: Paint) {
 const covers = {
   "databricks-sp-migration": { Scene: Migration, tint: "#ffede2", rim: "#df9478", light: "#ff8a59", dark: "#e7452e", guide: "#ad5a3e" },
   "ai-summary-toolkit": { Scene: Summary, tint: "#e1efff", rim: "#7dacec", light: "#599eff", dark: "#2e65e3", guide: "#4a7bba" },
-  "rapid-engineering": { Scene: Deployment, tint: "#afdae4", rim: "#509aab", light: "#38dac6", dark: "#049183", guide: "#9ed1df" },
+  "rapid-app-engineering": { Scene: AppEngineering, tint: "#afdae4", rim: "#509aab", light: "#38dac6", dark: "#049183", guide: "#9ed1df" },
   "shell-promo": { Scene: Film, tint: "#fff7c1", rim: "#d9980c", light: "#ffe560", dark: "#ffc107", guide: "#a5772d" },
 };
 

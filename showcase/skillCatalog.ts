@@ -1,4 +1,4 @@
-import { Clapperboard, Database, FileText, GitPullRequestArrow, PenTool, Server, Workflow } from "lucide-react";
+import { Clapperboard, Database, FileText, GitPullRequestArrow, PenTool, PanelsTopLeft, Workflow } from "lucide-react";
 import { entries } from "../skills/registry.json";
 
 export type SkillId = keyof typeof entries;
@@ -12,7 +12,7 @@ const icons = {
   "antigravity-codex": GitPullRequestArrow,
   "databricks-sp-migration": Database,
   "ai-summary-toolkit": FileText,
-  "rapid-engineering": Server,
+  "rapid-app-engineering": PanelsTopLeft,
   "shell-promo": Clapperboard,
 };
 

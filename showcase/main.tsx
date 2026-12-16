@@ -16,11 +16,15 @@ import "./site.css";
 import "./advanced.css";
 import "./resources.css";
 
+const skillRedirects = new Map<string, PageId>([
+  ["#skills/html-prototype", "skills/prototype-design"],
+  ["#skills/rapid-engineering", "skills/rapid-app-engineering"],
+]);
+
 function currentPage(): PageId {
-  // Preserve bookmarks from the earlier prototype skill without a second catalog entry.
-  if (window.location.hash === "#skills/html-prototype") {
-    window.history.replaceState(window.history.state, "", "#skills/prototype-design");
-  }
+  // Keep old bookmarks working without adding extra catalog entries or history steps.
+  const redirect = skillRedirects.get(window.location.hash);
+  if (redirect) window.history.replaceState(window.history.state, "", "#" + redirect);
   const value = window.location.hash.slice(1);
   return isPage(value) ? value : "overview";
 }

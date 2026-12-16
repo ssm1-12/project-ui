@@ -1,4 +1,5 @@
 """Build standalone skill downloads and offline previews from reviewed sources."""
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -9,6 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "project-demo"
 PUBLIC = ROOT / "public" / "project-demo"
+OLD_RAPID_SHA256 = "ca4b97cbe9bef10eb72015753b2f63bbe61617eac5df81055a54acf2e11dc827"
 
 # Only package reviewed files. Never include local briefs, logs or generated reviews.
 DISTRIBUTION = {
@@ -34,9 +36,15 @@ DISTRIBUTION = {
         "SKILL.md", "agents/openai.yaml", "references/integration.md",
         "examples/brief.json", "scripts/check_summary.py",
     ),
-    "rapid-engineering": (
-        "SKILL.md", "agents/openai.yaml", "references/release.md",
-        "assets/plan.md", "examples/frontend.md",
+    "rapid-app-engineering": (
+        "SKILL.md", "README.md", "LICENSE", "agents/openai.yaml",
+        "assets/DEPLOY.template.md", "assets/README.template.md", "assets/config/settings.example.toml",
+        "assets/agents/root-AGENTS.template.md", "assets/agents/backend-AGENTS.template.md",
+        "assets/agents/frontend-AGENTS.template.md",
+        "references/project-structure.md", "references/backend-standards.md", "references/frontend-standards.md",
+        "references/api-contracts.md", "references/database-standards.md", "references/security-config.md",
+        "references/docker-deployment.md", "references/documentation-standards.md", "references/quality-checklist.md",
+        "scripts/generate_agents.py", "scripts/audit_project.py", "scripts/validate_skill.py",
     ),
     "shell-promo": (
         "SKILL.md", "agents/openai.yaml", "references/direction.md",
@@ -58,7 +66,12 @@ def prepare(output=PUBLIC):
     if output == PUBLIC and output.parent.is_symlink():
         raise ValueError(f"Unexpected link in public path: {output.parent}")
     allowed = {output / name for name in PUBLIC_FILES}
+    # Only retire the exact generated archive from the previous release, never user files.
+    previous = output / "rapid-engineering.zip"
     for path in (output, *output.rglob("*")):
+        if path == previous and not path.is_symlink() and path.is_file():
+            if sha256(path.read_bytes()).hexdigest() == OLD_RAPID_SHA256:
+                allowed.add(previous)
         if path.is_symlink() or (path.exists() and not path.is_dir() and path not in allowed):
             raise ValueError(f"请将额外的文件或链接移出公开资源目录后重试。发现 {path}")
 
@@ -86,6 +99,8 @@ def prepare(output=PUBLIC):
             target = output / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(folder / name, target)
+        if previous in allowed:
+            previous.unlink()
 
 
 if __name__ == "__main__":
