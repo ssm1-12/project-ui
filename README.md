@@ -1,12 +1,12 @@
 # 团队资源库
 
-先用技能梳理用户任务、设计原型。评审时可以打开交互案例对照操作流程，进入前端开发后按需选用 React 组件和页面示例。
+在资源库里查找 React 组件和页面示例，或下载团队用于原型设计、数据迁移、交付和内容制作的技能。
 
 | 资源 | 适合什么时候用 | 能拿到什么 |
 | --- | --- | --- |
 | [UI 组件库](http://127.0.0.1:5189/#components) | 搭建表单、台账和指标看板 | 26 个组件、5 套主题和可复制的 TypeScript 示例 |
 | [页面示例](http://127.0.0.1:5189/#examples) | 演示完整流程，了解组件组合方式 | 2 个交互原型、5 个 React 示例 |
-| [团队技能](http://127.0.0.1:5189/#skills) | 从业务原型到开发交接和验收 | 项目管理快速原型、原型设计、Antigravity × Codex |
+| [团队技能](http://127.0.0.1:5189/#skills) | 按任务选用已有工作方法 | 7 个独立技能包、使用示例和可编辑的启动语 |
 
 ## 选择和安装技能
 
@@ -17,6 +17,19 @@
 | [项目管理快速原型](http://127.0.0.1:5189/#skills/project-demo) | 用 `$project-demo` 梳理业务规则、生成交互原型并按反馈改版 |
 | [原型设计](http://127.0.0.1:5189/#skills/prototype-design) | 用 `$prototype-design` 设计操作流程、界面布局和关键交互，供团队评审和改版 |
 | [Antigravity × Codex](http://127.0.0.1:5189/#skills/antigravity-codex) | 用 `$antigravity-codex` 选择交互设计、任务编排、体验验收或决策记录 |
+| [Databricks 迁移转写](http://127.0.0.1:5189/#skills/databricks-sp-migration) | 用 `$databricks-sp-migration` 核定派工范围、转写 Synapse 存储过程、审查 Raw JSON 处理流程 |
+| [AI 摘要工具包](http://127.0.0.1:5189/#skills/ai-summary-toolkit) | 用 `$ai-summary-toolkit` 提炼决定和行动项，核对原文、版本与冲突 |
+| [rapid-engineering 部署方案](http://127.0.0.1:5189/#skills/rapid-engineering) | 用 `$rapid-engineering` 按变更范围规划预检、发布、验收和回滚 |
+| [壳牌宣传片生成](http://127.0.0.1:5189/#skills/shell-promo) | 用 `$shell-promo` 编排产品分镜、录音稿与字幕，按授权素材合成审阅样片 |
+
+### 配套工具与样例
+
+下载包内的示例使用虚构材料。Python 工具使用 3.9 或更高版本，在解压后的对应技能目录中运行。
+
+- [迁移转写](skills/databricks-sp-migration/SKILL.md) 的 `python3 scripts/check_notebook.py example.sql` 可只读检查指定 SQL Notebook 的源格式。数据结果和写入语义需另行核对。
+- [AI 摘要](skills/ai-summary-toolkit/SKILL.md) 的 `python3 scripts/check_summary.py examples/brief.json --render` 核对证据摘录与版本，生成可审阅的摘要。来源冲突会在示例中并列呈现。
+- [部署方案](skills/rapid-engineering/SKILL.md) 提供[交接单](skills/rapid-engineering/assets/plan.md)和[离线更新推演](skills/rapid-engineering/examples/frontend.md)。可根据目标环境裁剪。使用技能不会连接主机或触发发布。
+- [宣传片生成](skills/shell-promo/SKILL.md) 的 `python3 scripts/assemble.py examples/storyboard.json --out review` 将九个镜头编排成 65 秒的分镜表、旁白稿和 SRT 字幕。合成静帧样片需准备完整画帧和 FFmpeg，配音另需 ffprobe。详见[组装说明](skills/shell-promo/references/assembly.md)。
 
 ### 原型设计
 
@@ -61,7 +74,7 @@ npm ci
 npm run dev
 ```
 
-`npm run build:skill` 根据 Skill 源文件生成三个下载包、两版项目演示和原型设计示例图。启动开发服务和构建展示站时会自动执行。修改 Skill 模板后可单独运行这条命令刷新资源。`npm run pack:team` 生成 `outputs/team-resources.zip` 离线包。只构建 React 组件库可使用 `npm run build:lib`。
+`npm run build:skill` 根据 Skill 源文件生成七个下载包、两版项目演示和原型设计示例图。启动开发服务和构建展示站时会自动执行。修改 Skill 模板后可单独运行这条命令刷新资源。`npm run pack:team` 生成 `outputs/team-resources.zip` 离线包。只构建 React 组件库可使用 `npm run build:lib`。
 
 ## Components · UI 组件库
 

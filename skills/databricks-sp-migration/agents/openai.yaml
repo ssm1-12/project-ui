@@ -1,0 +1,4 @@
+interface:
+  display_name: "Databricks 迁移转写"
+  short_description: "核对派工范围，将 Synapse 存储过程转写为 Databricks SQL，并审查批次与写入语义"
+  default_prompt: "请用 $databricks-sp-migration 核对我指定的存储过程、派工清单与当前源 SQL，在指定目录生成 Notebook，列明写入范围和待验证项。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 摘要工具包"
+  short_description: "从纪要、进展和报告提炼可追溯的结论与行动，标明冲突和待确认项"
+  default_prompt: "请用 $ai-summary-toolkit 整理我附的材料，逐条标明依据，区分已决定事项、风险和后续行动，保留需要确认的分歧。"

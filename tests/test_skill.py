@@ -61,15 +61,16 @@ class Distribution(unittest.TestCase):
             self.assertEqual([v1["rules"]["metric"], v2["rules"]["metric"]], ["projects", "items"])
             self.assertNotEqual(generate("project-demo/references/example.json", "first").returncode, 0)
 
-    def test_only_three_downloads_and_one_antigravity_entry(self):
+    def test_only_catalog_downloads_and_one_antigravity_entry(self):
         entries = json.loads((SKILL.parent / "registry.json").read_text(encoding="utf-8"))["entries"]
-        self.assertEqual(set(entries), {"project-demo", "prototype-design", "antigravity-codex"})
+        self.assertEqual(set(entries), {"project-demo", "prototype-design", "antigravity-codex",
+                                        "ai-summary-toolkit", "databricks-sp-migration", "rapid-engineering", "shell-promo"})
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             prepare(root)
             files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-            self.assertEqual(files, {"v1/index.html", "v2/index.html", "design-board.svg",
-                                     "project-demo.zip", "antigravity-codex.zip", "prototype-design.zip"})
+            self.assertEqual(files, {"v1/index.html", "v2/index.html", "design-board.svg"}
+                             | {key + ".zip" for key in entries})
             name = "antigravity-codex"
             source = entries[name]["source"]
             origin = f"https://github.com/{source['repo']}/blob/{source['revision']}/{source['directory']}"
@@ -137,3 +138,84 @@ class Distribution(unittest.TestCase):
                 if "href" in elem.attrib:
                     link = elem.get("href")
                     self.assertTrue(link.startswith("#") and link[1:] in ids, link)
+
+    def test_portable_workflows_have_only_public_references_and_examples(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root)
+            for name in ("databricks-sp-migration", "ai-summary-toolkit", "rapid-engineering", "shell-promo"):
+                with self.subTest(name=name), ZipFile(root / (name + ".zip")) as bundle:
+                    self.assertIsNone(bundle.testzip())
+                    for member in bundle.namelist():
+                        self.assertTrue(member.startswith(name + "/"))
+                        self.assertNotIn("..", Path(member).parts)
+                        self.assertIn(Path(member).suffix, {".md", ".yaml", ".py", ".json"})
+                        self.assertEqual(bundle.read(member), (SKILL.parent / member).read_bytes())
+                        self.assertNotRegex(bundle.read(member).decode(), r"(?i)/Users/|/var/folders/|wxid_|xwechat_files")
+                    bundle.extractall(root)
+                    skill = root / name
+                    self.assertIn("name: " + name + "\n", (skill / "SKILL.md").read_text(encoding="utf-8"))
+                    self.assertIn("$" + name, (skill / "agents/openai.yaml").read_text(encoding="utf-8"))
+                    for source in skill.rglob("*.md"):
+                        for path in re.findall(r"\]\(([^)#]+)", source.read_text(encoding="utf-8")):
+                            dest = (source.parent / path).resolve()
+                            self.assertTrue(dest.is_file() and skill.resolve() in dest.parents, path)
+
+    def test_released_tools_work_in_isolation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root)
+
+            def run(script, *args):
+                return subprocess.run([sys.executable, "-B", script, *args], cwd=root,
+                                      capture_output=True, text=True, encoding="utf-8")
+
+            for name in ("databricks-sp-migration", "ai-summary-toolkit", "shell-promo"):
+                with ZipFile(root / (name + ".zip")) as bundle:
+                    bundle.extractall(root)
+
+            checker = "databricks-sp-migration/scripts/check_notebook.py"
+            source = root / "test.sql"
+            header = "-- Databricks notebook source\nUSE CATALOG IDENTIFIER(:target_catalog);\n"
+            valid = header + "-- COMMAND ----------\nSELECT ';' AS note;\n"
+            source.write_text(valid, encoding="utf-8")
+            args = [source.name, "--catalog-param", "target_catalog"]
+            result = run(checker, *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(source.read_text(encoding="utf-8"), valid)
+            source.write_text(header + "-- COMMAND ----------\n-- MAGIC %md\n-- MAGIC Intro", encoding="utf-8")
+            self.assertNotEqual(run(checker, source.name).returncode, 0)
+            source.write_text("SELECT 1;", encoding="utf-8")
+            self.assertNotEqual(run(checker, *args).returncode, 0)
+
+            summary = "ai-summary-toolkit/scripts/check_summary.py"
+            example = root / "ai-summary-toolkit/examples/brief.json"
+            result = run(summary, example, "--render")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("开放日", result.stdout)
+            for key in ("version", "quote"):
+                stale = json.loads(example.read_text(encoding="utf-8"))
+                target = stale["sources"][0] if key == "version" else stale["items"][0]["evidence"][0]
+                target[key] = "wrong"
+                (root / "stale.json").write_text(json.dumps(stale), encoding="utf-8")
+                invalid = run(summary, "stale.json", "--render")
+                self.assertNotEqual(invalid.returncode, 0)
+                self.assertFalse(invalid.stdout)
+
+            assemble = "shell-promo/scripts/assemble.py"
+            plan = "shell-promo/examples/storyboard.json"
+            built = run(assemble, plan, "--out", "cut")
+            self.assertEqual(built.returncode, 0, built.stderr)
+            self.assertEqual({f.name for f in (root / "cut").iterdir()}, {"shots.md", "narration.txt", "subtitles.srt"})
+            subtitles = (root / "cut/subtitles.srt").read_text(encoding="utf-8")
+            self.assertEqual(subtitles.count(" --> "), 9)
+            self.assertIn("00:01:00,000 --> 00:01:05,000", subtitles)
+            self.assertNotEqual(run(assemble, plan, "--out", "cut").returncode, 0)
+            self.assertEqual((root / "cut/subtitles.srt").read_text(encoding="utf-8"), subtitles)
+            bad = json.loads((root / plan).read_text(encoding="utf-8"))
+            bad["shots"][0]["seconds"] = 0
+            (root / "bad.json").write_text(json.dumps(bad), encoding="utf-8")
+            failed = run(assemble, "bad.json", "--out", "failed")
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("seconds", failed.stderr)
+            self.assertFalse((root / "failed").exists())

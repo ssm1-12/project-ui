@@ -26,6 +26,22 @@ DISTRIBUTION = {
         "SKILL.md", "LICENSE", "references/design.md", "references/orchestrate.md",
         "references/review.md", "references/capture.md",
     ),
+    "databricks-sp-migration": (
+        "SKILL.md", "agents/openai.yaml", "references/sql-review.md",
+        "references/raw-json.md", "scripts/check_notebook.py",
+    ),
+    "ai-summary-toolkit": (
+        "SKILL.md", "agents/openai.yaml", "references/integration.md",
+        "examples/brief.json", "scripts/check_summary.py",
+    ),
+    "rapid-engineering": (
+        "SKILL.md", "agents/openai.yaml", "references/release.md",
+        "assets/plan.md", "examples/frontend.md",
+    ),
+    "shell-promo": (
+        "SKILL.md", "agents/openai.yaml", "references/direction.md",
+        "references/assembly.md", "examples/storyboard.json", "scripts/assemble.py",
+    ),
 }
 PUBLIC_FILES = (*(name + ".zip" for name in DISTRIBUTION), "v1/index.html", "v2/index.html", "design-board.svg")
 

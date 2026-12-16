@@ -7,15 +7,15 @@
 .sk-identity, .sk-source, .sk-source a,
 .sk-drawer-bar, .lab-skill-actions, .lab-skill-bar, .lab-skill-tabs, .lab-skill-tabs button,
 .lab-skill-row, .lab-skill-copy, .lab-skill-version { display: flex; align-items: center; gap: 9px; }
-.sk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.55cqi, 22px); }
+.sk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.35cqi, 20px); }
 .sk-card {
-  --card-pad: clamp(16px, 1.7cqi, 24px);
+  --card-pad: clamp(14px, 1.2cqi, 19px);
   border: 1px solid #e1e4e9; border-radius: 16px; display: flex; min-width: 0; overflow: hidden;
   flex-direction: column; transition: box-shadow .15s, border-color .15s; background: #fff;
 }
 .sk-cover {
   background: radial-gradient(#ffffff1a .7px, transparent .9px) 0 0/15px 15px, linear-gradient(120deg, #22262e, #3a4353);
-  height: clamp(170px, 18.5cqi, 240px); display: grid; place-items: center; overflow: hidden;
+  height: clamp(154px, 13cqi, 199px); display: grid; place-items: center; overflow: hidden;
 }
 .sk-cover[data-skill="prototype-design"] {
   background: radial-gradient(#63a39230 .7px, transparent .9px) 0 0/15px 15px, linear-gradient(120deg, #eaf6f2, #d6eee5);
@@ -25,7 +25,7 @@
 }
 .sk-cover > svg, .sk-cover > .lab-art { position: static; width: 90%; height: 100%; transform: none; z-index: auto; min-height: 0; }
 .sk-card > .sk-identity { margin: var(--card-pad) var(--card-pad) 0; }
-.sk-card > .sk-identity h2 { font-size: clamp(18px, 1.76cqi, 22px); }
+.sk-card > .sk-identity h2 { font-size: clamp(16px, 1.4cqi, 20px); text-wrap: balance; }
 .sk-card:hover { border-color: #babfc8; box-shadow: 0 5px 17px #1c222e0b; }
 .sk-card[aria-current] {
   background: color-mix(in srgb, var(--lab-tint) 45%, white);
@@ -41,19 +41,28 @@
 .sk-card:is(:hover,[aria-current]) .sk-identity > svg { color: var(--lab-ink); }
 .sk-identity h2 { margin: 0; font-size: 17px; line-height: 1.38; letter-spacing: -.018em; font-weight: 650; }
 .sk-identity code { display: block; margin-top: 4px; color: var(--lab-quiet); font: 12px/1.4 var(--lab-mono); overflow-wrap: anywhere; }
-.sk-card p { color: #555e6c; font-size: 14px; line-height: 1.8; margin: 14px var(--card-pad) var(--card-pad); flex: 1; text-wrap: pretty; }
+.sk-card p { color: #555e6c; font-size: 13px; line-height: 1.7; margin: 10px var(--card-pad) var(--card-pad); flex: 1; text-wrap: pretty; }
 .sk-catalog .lab-empty button { margin-left: 14px; }
-@container content (min-width: 551px) and (max-width: 970px) {
-  .sk-grid { grid-template-columns: minmax(0, 1fr); }
-  .sk-card { display: grid; grid-template-columns: 32% minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
-  .sk-cover { grid-row: 1 / -1; height: 100%; min-height: 154px; }
-  .sk-card > .sk-identity { align-self: end; }
-  .sk-card p { margin-top: 9px; font-size: 13px; }
+.sk-card .sk-identity { gap: 8px; }
+.sk-card .sk-mark { width: 35px; height: 35px; border-radius: 10px; }
+.sk-card code { font-size: 11px; }
+@container content (min-width: 1050px) {
+  .sk-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sk-card { grid-column: span 3; }
+  /* Let an incomplete row of three share the width of a four-card row. */
+  .sk-grid:has(> :last-child:nth-child(4n+3)) .sk-card:nth-last-child(-n+3) { grid-column: span 4; }
 }
-@container content (max-width: 550px) {
+@container content (min-width: 846px) and (max-width: 1049.99px) {
+  .sk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sk-card { grid-column: span 2; }
+  .sk-grid:has(> :last-child:nth-child(3n+4)) .sk-card:nth-last-child(-n+4) { grid-column: span 3; }
+}
+@container content (min-width: 562px) and (max-width: 845.99px) {
+  .sk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container content (max-width: 561.99px) {
   .sk-grid { grid-template-columns: minmax(0, 1fr); }
-  .sk-cover { height: clamp(138px, 43cqi, 210px); }
-  .sk-card p { margin-top: 10px; font-size: 13px; }
+  .sk-cover { height: clamp(138px, 42cqi, 194px); }
 }
 @container content (max-width: 570px) {
   .sk-catalog .lab-index-tools, .sk-catalog .lab-search-field { width: 100%; }
@@ -80,7 +89,14 @@
 .lab-skill .sk-identity h2 { font-size: 22px; letter-spacing: -.025em; line-height: 1.25; }
 .lab-skill-intro p { margin-top: 14px; line-height: 1.8; font-size: 13px; }
 .lab-skill-actions { margin: 17px 0 20px; gap: 10px; }
-.lab-skill-actions a { justify-content: center; min-height: 37px; flex: 1; font-size: 13px; gap: 7px; }
+.lab-skill-actions :is(a, button) { justify-content: center; min-height: 37px; flex: 1; font-size: 13px; gap: 7px; }
+.sk-sample { padding: 14px; border-radius: 12px; background: var(--lab-soft); }
+.sk-sample h3 { font-size: 14px; }
+.sk-sample dl { margin: 10px 0 0; }
+.sk-sample dl > div { display: grid; grid-template-columns: minmax(4.4em, 26%) minmax(0, 1fr); gap: 10px; font-size: 13px; }
+.sk-sample dl > div + div { border-top: var(--skill-border); margin-top: 7px; padding-top: 7px; }
+.sk-sample dt { color: var(--lab-quiet); font-variant-numeric: tabular-nums; }
+.sk-sample dd { margin: 0; }
 .sk-output { margin: 0; }
 .sk-output dt { font-size: 13px; font-weight: 640; }
 .sk-output dd { margin: 3px 0 0; line-height: 1.7; font-size: 13px; color: #505969; }
@@ -182,7 +198,7 @@
 .lab-skill .lab-parts a { font-size: 12px; }
 .lab-skill-compare { display: grid; gap: 15px; }
 .lab-skill-compare blockquote { margin-block: 12px; }
-.lab-skill-editor .lab-preview-switch { width: 100%; }
+.lab-skill-editor .lab-preview-switch { width: 100%; flex-wrap: wrap; }
 .lab-skill-editor .lab-preview-switch button { flex: 1 0 max-content; justify-content: center; padding: 6px 4px; font-size: 12px; }
 .lab-skill-editor textarea { min-height: 142px; padding: 10px; font-size: 13px; }
 .lab-skill-editor [role=status] { order: 1; width: 100%; }
@@ -194,7 +210,7 @@
   .lab-skill-editor .lab-preview-switch:has(button:nth-child(4)) button { flex-basis: 46%; }
   .lab-skill .sk-identity h2 { font-size: 19px; }
   .lab-skill-editor textarea { min-height: 170px; }
-  .lab-skill-actions a { padding-inline: 6px; }
+  .lab-skill-actions :is(a, button) { padding-inline: 6px; }
 }
 @media (max-width: 1199px) {
   .sk-drawer { width: min(100%, 440px); --sk-inset: 19px; }

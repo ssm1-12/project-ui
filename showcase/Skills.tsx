@@ -7,6 +7,8 @@ import {
 import example from "../skills/project-demo/references/example.json";
 import { skillIds, skillInfo, skillKeywords, type SkillId, type SkillPage } from "./skillCatalog";
 import { CollaborationArt, DesignArtwork, SkillArtwork } from "./Artwork";
+import { SkillCover } from "./SkillCovers";
+import { hasSample, SkillSample } from "./SkillSamples";
 import { DesignExample } from "./DesignExample";
 import { skillFiles } from "./skillFiles";
 import "./skills.css";
@@ -198,6 +200,7 @@ function SkillMark({ id }: { id: SkillId }) {
 
 export function SkillDetail({ id, drafts }: { id: SkillId; drafts: MutableRefObject<Drafts> }) {
   const info = skillInfo(id);
+  const [expanded, setExpanded] = useState(false);
   return <article className="lab-skill">
     <header className="lab-skill-intro">
       <div className="sk-identity"><SkillMark id={id}/>
@@ -210,18 +213,22 @@ export function SkillDetail({ id, drafts }: { id: SkillId; drafts: MutableRefObj
           ? <a className="lab-secondary" href={info.source.url} target="_blank" rel="noopener noreferrer">GitHub 源码<ArrowUpRight size={14}/></a>
           : id === "prototype-design"
           ? <a className="lab-secondary" href={skillFiles.designBoard} target="_blank" rel="noopener noreferrer"><Maximize2 size={15}/>查看设计稿</a>
-          : <a className="lab-secondary" href={skillFiles.v1} target="_blank" rel="noopener noreferrer"><Play size={15}/>体验原型</a>}
+          : id === "project-demo"
+          ? <a className="lab-secondary" href={skillFiles.v1} target="_blank" rel="noopener noreferrer"><Play size={15}/>体验原型</a>
+          : hasSample(id) && <button type="button" className="lab-secondary" aria-expanded={expanded} aria-controls={"example-" + id}
+              onClick={() => setExpanded(!expanded)}><BookOpen size={15}/>{expanded ? "收起示例" : "查看示例"}</button>}
       </div>
     </header>
-    {info.source ? <>
+    {hasSample(id) && <SkillSample id={id} hidden={!expanded}/>}
+    {"workflows" in info ? <>
       <Install id={id} />
       <PromptEditor id={id} cache={drafts} prompts={info.workflows.map(flow => ({
         ...flow, text: info.en + " " + flow.prompt,
       }))}/>
-      <footer className="sk-source">
+      {info.source && <footer className="sk-source">
         <a href={info.source.readme} target="_blank" rel="noopener noreferrer"><GitBranch size={14}/>{info.source.repo}<ArrowUpRight size={13}/></a>
         <span>{info.source.license} · {info.source.revision.slice(0, 7)}</span>
-      </footer>
+      </footer>}
     </> : id === "prototype-design" ? <>
       <DesignExample />
       <Install id={id} />
@@ -300,7 +307,8 @@ export function Skills({ selected, selectSkill }: { selected?: SkillId; selectSk
             selectSkill(`skills/${id}`);
           }}>
           <div className="sk-cover" data-skill={id} aria-hidden="true">
-            {id === "prototype-design" ? <DesignArtwork /> : info.source ? <CollaborationArt /> : <SkillArtwork />}
+            {id === "prototype-design" ? <DesignArtwork /> : id === "antigravity-codex" ? <CollaborationArt />
+              : id === "project-demo" ? <SkillArtwork /> : <SkillCover id={id} />}
           </div>
           <div className="sk-identity">
             <SkillMark id={id}/>

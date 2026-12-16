@@ -135,7 +135,7 @@ export function Overview() {
         <div className="lab-resource-copy">
           <div className="lab-resource-key"><i />Skills <small>{skillIds.length} 个技能</small></div>
           <h2>团队技能</h2>
-          <p>从用户任务出发设计原型，<br/>衔接项目演示、开发与验收。</p>
+          <p>从原型设计到迁移部署，<br/>也能整理摘要、制作产品宣传片。</p>
           <div className="lab-resource-actions">
             <a className="lab-primary" href="#skills">浏览技能<ArrowRight size={15}/></a>
             <a href="#skills/project-demo">快速原型<ArrowUpRight size={14}/></a>

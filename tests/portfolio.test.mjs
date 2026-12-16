@@ -423,9 +423,10 @@ test("Skills have their own entry, discoverable downloads and two project demos"
   const { SkillDetail } = await vite.ssrLoadModule("/showcase/Skills.tsx");
   const directory = render(Skills, {});
   assert.equal(directory.match(/class="sk-card"/g).length, skillIds.length);
-  assert.deepEqual(skillIds, ["project-demo", "prototype-design", "antigravity-codex"]);
+  assert.deepEqual(skillIds, ["project-demo", "prototype-design", "antigravity-codex",
+    "databricks-sp-migration", "ai-summary-toolkit", "rapid-engineering", "shell-promo"]);
   assert.doesNotMatch(directory, /<footer|原型与验证|团队自研|研发协作|lukaixin/);
-  assert.match(home, /3 个技能/);
+  assert.ok(home.includes(skillIds.length + " 个技能"));
   assert.doesNotMatch(directory, /<textarea|<iframe/);
   for (const id of skillIds) {
     const item = skillInfo(id);
@@ -473,6 +474,34 @@ test("Prototype design connects review sketches to interactive cases without the
   }
   assert.doesNotMatch(detail, /<iframe|体验原型|门店开业计划|Python|antigravity-codex/);
   assert.doesNotMatch(render(Skills, {}) + detail, /html-prototype|venue[.]html|单文件 HTML|通用 HTML 原型/);
+});
+
+test("New skill drawers use their own samples, commands and task-specific search terms", async () => {
+  const { skillInfo } = await vite.ssrLoadModule("/showcase/skillCatalog.ts");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const { SkillDetail } = await vite.ssrLoadModule("/showcase/Skills.tsx");
+  const { SkillSample } = await vite.ssrLoadModule("/showcase/SkillSamples.tsx");
+  for (const [id, query, example] of [
+    ["databricks-sp-migration", "Lakebridge", "MERGE"],
+    ["ai-summary-toolkit", "会议纪要", "开放日"],
+    ["rapid-engineering", "回滚", "离线更新"],
+    ["shell-promo", "分镜", "01:00"],
+  ]) {
+    const info = skillInfo(id);
+    const detail = render(SkillDetail, { id, drafts: { current: {} } });
+    assert.ok(searchPages(query).includes("skills/" + id));
+    assert.ok(!searchPages("门店").includes("skills/" + id));
+    assert.doesNotMatch(detail, /<iframe|GitHub 源码|门店开业|体验原型|项目组合看板|[$]project-demo/);
+    assert.ok(detail.includes('aria-controls="example-' + id + '"'));
+    assert.equal(info.workflows.length, 3);
+    for (const [index, flow] of info.workflows.entries()) {
+      const draft = { current: index, texts: info.workflows.map(w => info.en + " " + w.prompt) };
+      const state = render(SkillDetail, { id, drafts: { current: { [id]: draft } } });
+      assert.ok(state.includes(flow.output) && state.includes(flow.requirements));
+      assert.ok(state.includes(draft.texts[index]));
+    }
+    assert.ok(render(SkillSample, { id }).includes(example));
+  }
 });
 
 test("Four Antigravity workflows share one installable skill and search destination", async () => {

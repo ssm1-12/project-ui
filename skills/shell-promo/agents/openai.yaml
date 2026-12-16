@@ -1,0 +1,4 @@
+interface:
+  display_name: "壳牌宣传片生成"
+  short_description: "把产品亮点编排成角色故事、分镜与旁白，按授权素材生成宣传片审阅样片"
+  default_prompt: "请用 $shell-promo 为这次产品发布设计一版宣传片，先整理受众、可证实的功能和已获授权的素材，再做分镜与配音稿。"

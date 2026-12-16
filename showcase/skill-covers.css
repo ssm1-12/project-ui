@@ -1,0 +1,16 @@
+.sk-cover[data-skill="databricks-sp-migration"] {
+  background: radial-gradient(#b16d502d .7px, transparent .9px) 0 0/15px 15px, linear-gradient(120deg, #fff3ed, #ffe0d5);
+}
+.sk-cover[data-skill="ai-summary-toolkit"] {
+  background: radial-gradient(#5a88ca2b .7px, transparent .9px) 0 0/15px 15px, linear-gradient(120deg, #eef6ff, #dceaff);
+}
+.sk-cover[data-skill="rapid-engineering"] {
+  background: radial-gradient(#c4faf61e .7px, transparent .9px) 0 0/15px 15px, linear-gradient(120deg, #12343e, #225668);
+}
+.sk-cover[data-skill="shell-promo"] {
+  background: radial-gradient(#bd91352d .7px, transparent .9px) 0 0/15px 15px, linear-gradient(120deg, #fff9e5, #ffecae);
+}
+.sk-mark[data-skill="databricks-sp-migration"] { background: #ffebe3; color: #b63f22; }
+.sk-mark[data-skill="ai-summary-toolkit"] { background: #e2eeff; color: #215bb6; }
+.sk-mark[data-skill="rapid-engineering"] { background: #dcf4f6; color: #0e6977; }
+.sk-mark[data-skill="shell-promo"] { background: #fff0bb; color: #b62e29; }

@@ -1,0 +1,68 @@
+{
+  "title": "跨部门开放日筹备会（虚构示例）",
+  "version": "筹备会第 2 版",
+  "sources": [
+    {
+      "id": "M1",
+      "version": "筹备会第 2 版",
+      "locator": "筹备会纪要第 2 段",
+      "text": "各组确认开放日仍在展厅举行，按 80 个座位安排。运营组在周四 16:00 前复核可用座位。"
+    },
+    {
+      "id": "T1",
+      "version": "筹备会第 2 版",
+      "locator": "场地表 · 展厅行",
+      "text": "展厅可用座位 72 个。音响已到场，尚未试音，存在开场延迟风险。"
+    },
+    {
+      "id": "M2",
+      "version": "筹备会第 2 版",
+      "locator": "筹备会纪要第 3 段",
+      "text": "会前需安排一次试音，具体负责人和时间尚未确定。是否开放候补报名仍在讨论。"
+    }
+  ],
+  "items": [
+    {
+      "kind": "decision",
+      "text": "开放日仍在展厅举行。",
+      "evidence": [{"source": "M1", "quote": "各组确认开放日仍在展厅举行"}]
+    },
+    {
+      "kind": "finding",
+      "text": "音响已到场，尚未试音。",
+      "evidence": [{"source": "T1", "quote": "音响已到场，尚未试音"}]
+    },
+    {
+      "kind": "risk",
+      "text": "未完成试音可能耽误开场。",
+      "evidence": [{"source": "T1", "quote": "尚未试音，存在开场延迟风险"}]
+    },
+    {
+      "kind": "conflict",
+      "text": "纪要按 80 座安排，场地表仅列 72 个可用座位，实际容量待核。",
+      "evidence": [
+        {"source": "M1", "quote": "按 80 个座位安排"},
+        {"source": "T1", "quote": "展厅可用座位 72 个"}
+      ]
+    },
+    {
+      "kind": "action",
+      "text": "复核展厅可用座位。",
+      "owner": "运营组",
+      "due": "周四 16:00 前",
+      "evidence": [{"source": "M1", "quote": "运营组在周四 16:00 前复核可用座位"}]
+    },
+    {
+      "kind": "action",
+      "text": "安排试音。",
+      "owner": null,
+      "due": null,
+      "evidence": [{"source": "M2", "quote": "会前需安排一次试音，具体负责人和时间尚未确定"}]
+    },
+    {
+      "kind": "question",
+      "text": "是否开放候补报名？",
+      "evidence": [{"source": "M2", "quote": "是否开放候补报名仍在讨论"}]
+    }
+  ]
+}
