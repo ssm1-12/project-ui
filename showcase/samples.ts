@@ -1,79 +1,125 @@
-import type { GateCode, IntakeCampaign, ItemCode, ItemKind, PortfolioProject, ReviewItem } from "../src";
+import type { Gate, GateCode, IntakeCampaign, ItemCode, ItemKind, PortfolioProject, ReviewItem } from "../src";
 
-// A fixed Wednesday makes week boundaries, dates and overdue counts reproducible.
+// Keep the same week in previews, including overdue, upcoming and unscheduled tasks.
 export const today = "2026-12-16";
-export const campaigns: IntakeCampaign[] = [
-  { id: "supply", label: "供应链提效", initiativeOwner: "许安", owners: [
-    { id: "a", label: "陈青", email: "qing@example.test" }, { id: "b", label: "林舟", email: "zhou@example.test" },
-  ] },
-  { id: "circular", label: "循环运营", initiativeOwner: "周玥", owners: [
-    { id: "c", label: "李晴", email: "li@example.test" }, { id: "d", label: "方源", email: "fang@example.test" },
-  ] },
-  { id: "channels", label: "渠道协同", initiativeOwner: "罗宁", owners: [
-    { id: "e", label: "沈帆", email: "fan@example.test" }, { id: "f", label: "余禾", email: "he@example.test" },
-  ] },
-];
-const types = ["Compass", "Cost Saving", "Channel Excellence"];
-export const campaignTypes = Object.fromEntries(campaigns.map((campaign, i) => [campaign.id, types[i]]));
-function project(id: string, name: string, group: number, code: GateCode, due: string, stale = false): PortfolioProject {
-  const campaign = campaigns[group];
-  const index = Number(id.slice(1)) % 2;
-  const owner = campaign.owners[index].label;
-  const partner = campaign.owners[1 - index].label;
-  const phase = ["D", "G", "P"][group];
-  const next = code === "Delayed" || code === "Need Attention" ? "On Track" : code;
-  return {
-    id, name, owner, campaign, isStrategy: true, type: types[group], status: { code },
-    lastActivity: stale ? "2026-12-08" : "2026-12-15",
-    gates: [
-      { id: "g1", name: phase + "1", description: "方案确认", owner, planEnd: "2026-11-18", status: { code: "Completed" } },
-      { id: "g2", name: phase + "2", description: "试点实施", owner, status: { code }, children: [
-        { id: "verify", name: phase + "2-1", description: "现场验证", owner: partner, planEnd: due, status: { code },
-          delayedSince: code === "Delayed" ? due : undefined, viewed: group === 1 },
-        { id: "review", name: phase + "2-2", description: "复盘评估", owner,
-          planEnd: code === "Completed" ? "2026-11-30" : "2026-12-29", status: { code: next } },
-      ] },
-    ],
-  };
+const december = (day: number) => "2026-12-" + String(day).padStart(2, "0");
+
+function group(id: string, label: string, type: string, initiativeOwner: string, people: [string, string][]) {
+  const owners = people.map(([id, label]) => ({ id, label, email: id + "@example.test" }));
+  return { id, label, type, initiativeOwner, owners };
+}
+
+const tools = group("tools", "协作工具", "产品研发", "许安", [["chen.qing", "陈青"], ["lin.zhou", "林舟"]]);
+const search = group("search", "搜索体验", "产品研发", "周玥", [["xia.he", "夏禾"], ["fang.yuan", "方源"]]);
+const help = group("help", "帮助中心", "内容运营", "杨雪", [["li.qing", "李晴"], ["xu.yan", "许言"]]);
+const community = group("community", "社区专栏", "内容运营", "罗宁", [["song.yu", "宋雨"], ["gu.bai", "顾白"]]);
+const system = group("system", "界面规范", "设计协作", "张衡", [["shen.fan", "沈帆"], ["yu.he", "余禾"]]);
+const research = group("research", "用户研究", "设计协作", "王洋", [["han.ning", "韩宁"], ["zhao.an", "赵安"]]);
+
+const groups = [tools, search, help, community, system, research];
+export const campaigns: IntakeCampaign[] = groups;
+export const campaignTypes = Object.fromEntries(groups.map(({ id, type }) => [id, type]));
+
+function stage(id: string, name: string, description: string, owner: string | undefined, code: GateCode, due?: number): Gate {
+  const planEnd = due ? december(due) : undefined;
+  return { id, name, description, owner, status: { code }, planEnd, delayedSince: code === "Delayed" ? planEnd : undefined };
+}
+
+function project(id: string, name: string, group: IntakeCampaign, owner: string, code: GateCode,
+  updated: number | undefined, ...gates: Gate[]): PortfolioProject {
+  return { id, name, owner, campaign: { id: group.id, label: group.label }, type: campaignTypes[group.id],
+    isStrategy: true, status: { code }, lastActivity: updated ? december(updated) : undefined, gates };
 }
 
 export const projects = [
-  project("p1", "仓配流程优化", 0, "On Track", "2026-12-18"),
-  project("p2", "末端配送试点", 0, "Need Attention", "2026-12-17"),
-  project("p3", "库存可视化", 0, "Delayed", "2026-12-11", true),
-  project("p4", "调拨流程标准化", 0, "Completed", "2026-11-26"),
-  project("p5", "区域补货机制", 0, "On Track", "2026-12-25", true),
-  project("p6", "托盘循环试点", 1, "Delayed", "2026-12-14"),
-  project("p7", "包装材料优化", 1, "On Track", "2026-12-18"),
-  project("p8", "运输线路整合", 1, "On Track", "2026-12-23"),
-  project("p9", "试点渠道拓展", 2, "Need Attention", "2026-12-18"),
-  project("p10", "门店协作试点", 2, "On Track", "2026-12-21"),
-  project("p11", "渠道物料更新", 2, "Completed", "2026-11-28"),
+  project("share", "文档共享", tools, "陈青", "On Track", 16,
+    { id: "release", name: "发布准备", owner: "陈青", status: { code: "On Track" }, children: [
+      stage("test", "权限测试", "检查访客和成员的可见范围", "林舟", "On Track", 18),
+      stage("guide", "操作指引", "补充链接分享示例", "陈青", "On Track", 23),
+    ] }),
+  project("comments", "多人批注", tools, "林舟", "Need Attention", 15,
+    stage("sync", "同步验证", "核对断网重连后的批注顺序", "陈青", "Need Attention", 17),
+    stage("notify", "消息提醒", "合并同一段落的连续提醒", "林舟", "On Track", 21)),
+  project("history", "版本历史", tools, "陈青", "Completed", 8,
+    stage("restore", "恢复验证", "比对历史版本和恢复结果", "林舟", "Completed", 8)),
+  project("inbox", "消息中心", tools, "林舟", "On Track", 15,
+    stage("read", "已读同步", "在不同设备间同步阅读进度", "林舟", "On Track", 23)),
+  project("results", "站内搜索", search, "夏禾", "Delayed", 15,
+    stage("rank", "结果排序", "优先展示标题完全匹配的文档", "方源", "Delayed", 11),
+    stage("filter", "条件筛选", "按日期和作者筛选结果", "夏禾", "On Track", 22)),
+  project("suggest", "搜索建议", search, "方源", "On Track", 9,
+    stage("phrases", "词库整理", "合并相近的常用搜索词", "夏禾", "On Track", 24)),
+  project("voice", "语音输入", search, "夏禾", "Pause", 14,
+    stage("device", "设备适配", "等待新一批测试设备", undefined, "Pause")),
+  project("saved", "常用筛选", search, "方源", "Not Started", undefined,
+    stage("scope", "需求整理", "确定可保存的筛选条件", "方源", "Not Started")),
+
+  project("intro", "新手教程", help, "李晴", "Need Attention", 16,
+    stage("draft", "初稿校对", "核对教程中的菜单名称", "许言", "Need Attention", 18),
+    stage("video", "视频录制", "演示从创建到分享的步骤", "李晴", "On Track", 21)),
+  project("faq", "常见问题整理", help, "许言", "On Track", 15,
+    stage("organize", "问题归类", "按使用场景合并相似问题", "许言", "On Track", 19)),
+  project("glossary", "术语表更新", help, "李晴", "Completed", 7,
+    stage("publish", "发布核对", "确认新词条可以被检索", "李晴", "Completed", 7)),
+  project("interview", "创作者访谈", community, "宋雨", "Delayed", 15,
+    { ...stage("edit", "访谈剪辑", "去除重复片段并添加字幕", "顾白", "Delayed", 14), viewed: true }),
+  project("monthly", "社区月报", community, "顾白", "On Track", 16,
+    stage("collect", "素材征集", "收集本月精选作品", "宋雨", "On Track", 20),
+    stage("layout", "版面编排", "预留长图和引文位置", "顾白", "Not Started", 25)),
+
+  project("contrast", "深色主题", system, "沈帆", "Delayed", 16,
+    stage("colors", "对比度检查", "核对正文与背景的明暗差异", "余禾", "Delayed", 15)),
+  project("icons", "图标库更新", system, "余禾", "On Track", 15,
+    stage("draw", "图标绘制", "统一线宽与圆角", "沈帆", "On Track", 18),
+    stage("export", "资源导出", "提供两种常用尺寸", "余禾", "On Track", 22)),
+  project("type", "字号规范", system, "沈帆", "Completed", 9,
+    stage("sample", "样张验收", "检查不同屏幕的阅读效果", "余禾", "Completed", 9)),
+  project("nav", "导航可用性测试", research, "韩宁", "Need Attention", 15,
+    stage("recruit", "招募体验者", "邀请新用户和长期用户", "赵安", "Need Attention", 17),
+    stage("script", "脚本预演", "试跑文件查找任务", "韩宁", "On Track", 18)),
+  project("feedback", "反馈标签整理", research, "赵安", "Need Attention", 13,
+    stage("sort", "标签归类", "核对两轮访谈中有歧义的标签", "韩宁", "Need Attention", 23)),
 ];
 
-function item(id: string, kind: ItemKind, title: string, projectId: string, status: ItemCode,
-  date: string, note: string, viewed = false, escalateToLLT = false): ReviewItem {
+type ItemOptions = Partial<Pick<ReviewItem, "viewed" | "escalated" | "dateChangeReason">>;
+
+function item(id: string, projectId: string, gateId: string, kind: ItemKind, status: ItemCode,
+  title: string, note: string, day?: number, flags: ItemOptions = {}): ReviewItem {
   const project = projects.find(row => row.id === projectId)!;
-  const gate = project.gates[1].children![0];
-  return { id, projectId, gateId: gate.id, project: project.name, gate: gate.name, title, kind, note, date,
-    owner: kind === "Risk" ? undefined : gate.owner, status, viewed, escalateToLLT };
+  const gate = project.gates.flatMap(row => row.children ?? [row]).find(row => row.id === gateId)!;
+  return { id, projectId, gateId, project: project.name, gate: gate.name, kind, status, title, note,
+    date: day ? december(day) : undefined, owner: kind === "Risk" ? undefined : gate.owner, viewed: false, ...flags };
 }
+
 export const reviewItems: ReviewItem[] = [
-  item("a1", "Action", "确认仓配试点范围", "p1", "Delayed", "2026-12-13", "汇总两个试点站的交接清单。"),
-  item("a2", "Action", "回收配送时效记录", "p2", "In Progress", "2026-12-16", "核对首轮路线验证结果。"),
-  item("a3", "Action", "校验库存样本", "p3", "Delayed", "2026-12-12", "补充抽样记录和差异原因。", true),
-  { ...item("a4", "Action", "更新试点排期", "p1", "In Progress", "2026-12-18", "已收到两地排班表。", true),
-    dateChangeReason: "配合仓库盘点" },
-  item("a5", "Action", "提交复盘报告", "p1", "Not Started", "2026-12-23", "整理试点数据和下一阶段建议。"),
-  item("a6", "Action", "准备交接清单", "p1", "Finished", "2026-12-10", "已完成交接。", true),
-  item("r1", "Risk", "配送窗口偏紧", "p2", "At Risk", "2026-12-15", "核对备用线路的到货时间。", false, true),
-  item("r2", "Risk", "高峰期运力不足", "p2", "At Risk", "2026-12-14", "已联系两家备选承运商。", true, true),
-  item("r3", "Risk", "扫码设备覆盖不足", "p1", "At Risk", "2026-12-12", "核对现场设备数量。"),
-  item("s1", "Support", "协调试点培训资源", "p1", "In Progress", "2026-12-18", "安排站点和运营团队联合培训。", false, true),
-  item("s2", "Support", "补充数据复核人手", "p3", "Not Started", "2026-12-22", "确认抽样复核名单。", true),
-  item("r4", "Risk", "托盘回收周期延长", "p6", "At Risk", "2026-12-14", "协调返程仓位。", false, true),
-  item("s3", "Support", "申请包装测试资源", "p7", "In Progress", "2026-12-17", "测试排期已确认。", true, true),
-  item("a7", "Action", "更新线路清单", "p8", "In Progress", "2026-12-19", "已收齐两条线路报价。"),
-  item("s4", "Support", "对接渠道培训场地", "p9", "In Progress", "2026-12-18", "确认培训日期和参会人员。", false, true),
-  item("r5", "Risk", "门店试点排期冲突", "p10", "Resolved", "2026-12-15", "已协调完成。", true, true),
+  item("guest", "share", "test", "Action", "Delayed", "验证访客权限", "检查访客能否编辑只读文档。", 14),
+  item("offline", "comments", "sync", "Action", "In Progress", "复测离线批注", "恢复网络后比对两台设备的记录。", 16),
+  item("weight", "results", "rank", "Action", "Delayed", "调整标题权重", "用常用搜索词对比前十条结果。", 11, { viewed: true }),
+  item("link", "share", "test", "Action", "In Progress", "检查链接失效时间", "测试已过期的分享链接。", 18,
+    { viewed: true, dateChangeReason: "增加跨时区测试" }),
+  item("capture", "share", "guide", "Action", "Not Started", "录制分享操作", "演示如何撤回已发送的链接。", 22),
+  item("fallback", "suggest", "phrases", "Action", "Not Started", "补充同义词", "先整理近期常见的空结果搜索。"),
+  item("setup", "share", "test", "Action", "Finished", "准备测试账号", "已创建访客和成员账号。", 10, { viewed: true }),
+  item("count", "inbox", "read", "Action", "Not Started", "核对未读数量", "在手机上读完消息后检查电脑端的计数。", 21),
+  item("order", "comments", "sync", "Risk", "At Risk", "批注顺序偶尔错乱", "两人同时回复时可能出现顺序颠倒。", 15, { escalated: true }),
+  item("repeat", "comments", "sync", "Risk", "At Risk", "断网后重复提交", "重新连接后会出现两条相同的批注。", 14, { escalated: true, viewed: true }),
+  item("matches", "results", "rank", "Risk", "At Risk", "短词匹配不准确", "两个字的搜索词容易匹配无关文档。", 12),
+  item("guest-test", "share", "test", "Support", "In Progress", "邀请访客参与测试", "请两位外部协作者试用只读链接。", 17, { escalated: true }),
+  item("examples", "results", "rank", "Support", "Not Started", "补充搜索样本", "请编辑提供常用的标题和关键词。", 18, { viewed: true }),
+
+  item("subtitle", "interview", "edit", "Action", "Delayed", "校对访谈字幕", "检查嘉宾姓名和作品名称。", 14),
+  item("chapter", "intro", "draft", "Action", "In Progress", "更新第一章截图", "替换旧版菜单和按钮。", 18, { viewed: true }),
+  item("quote", "monthly", "collect", "Action", "In Progress", "确认作者署名", "核对入选作品的署名方式。", 20),
+  item("menu", "intro", "draft", "Risk", "At Risk", "教程与新版菜单不符", "部分读者无法找到分享入口。", 16, { escalated: true }),
+  item("audio", "interview", "edit", "Risk", "At Risk", "部分录音有杂音", "请嘉宾确认能否补录最后一段。", 13, { escalated: true, viewed: true }),
+  item("assets", "monthly", "collect", "Support", "In Progress", "征集作品原图", "请作者提供适合横版排版的原图。", 19, { escalated: true }),
+  item("answer", "faq", "organize", "Support", "Not Started", "复核常见问题", "请客服检查是否遗漏高频问题。", 18, { viewed: true }),
+
+  item("hint", "contrast", "colors", "Action", "Delayed", "调整提示文字颜色", "提高深色背景下的辨识度。", 15),
+  item("schedule", "nav", "recruit", "Action", "In Progress", "确认测试时间", "给已报名的体验者发送时间表。", 17, { viewed: true }),
+  item("light", "contrast", "colors", "Risk", "At Risk", "弱光下提示不清晰", "错误提示与普通说明难以区分。", 15, { escalated: true }),
+  item("overlap", "feedback", "sort", "Risk", "At Risk", "标签范围重叠", "部分反馈同时归入导航和搜索，统计时可能重复。", 13, { viewed: true }),
+  item("names", "icons", "draw", "Risk", "Resolved", "图标命名重复", "已合并两个相同的收藏图标。", 12, { viewed: true }),
+  item("participants", "nav", "recruit", "Support", "In Progress", "邀请两位新用户", "补充首次使用文件夹功能的体验者。", 17, { escalated: true }),
+  item("check", "icons", "export", "Support", "Not Started", "核对导出尺寸", "请开发同事确认工具栏所需尺寸。", 21, { escalated: true, viewed: true }),
 ];

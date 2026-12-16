@@ -1,50 +1,65 @@
-# Project Fusion 设计规范
+# UI 组件库样式规范
 
-本版 `@project-fusion/ui 0.2.0` 从 [Project Fusion V4 工作区](https://github.com/lukaixin/projectfusion/tree/5336d27e98b2ddedb40b1e9ccb4a6c42245ec179/frontend/src) 提取，基线为 `5336d27e98b2ddedb40b1e9ccb4a6c42245ec179`，上版为 `9772038`。范围是四个现有页面模板和它们使用的公共组件。展示站的侧栏、缩略图和代码面板独立于产品模板。
+通用控件只依赖传入数据、状态和回调。页面示例负责组合控件，接入应用负责路由、授权和写入。优先复用 [公开组件](./src/index.ts)，再按场景组合 [页面示例](./examples)。
 
-## 视觉基础
+## 颜色和形状
 
-[颜色变量](./src/styles/tokens.css) 作用于 `.fusion-ui`。组件工具类使用 `fu:` 前缀，模板按容器宽度改变列数。浮层使用独立的 `.fusion-ui` 根节点，若要覆盖浮层主题，请让覆盖规则匹配所有这些根节点。宿主的 body 和 html 不需要全局缩放。
+[样式变量](./src/styles/tokens.css) 在 `.ui-kit` 范围内生效。可以在根节点或单个组件容器设置 `data-ui-theme`，也可以在组件库 CSS 之后覆盖变量。多个主题可在同一页面共存。
 
-| 视觉决策 | 用法 |
+| 预设 | 主色 | 主色上的文字 |
+| --- | --- | --- |
+| amber（默认） | #FFCF32 | #1C2028 |
+| blue | #3666E9 | #FFFFFF |
+| teal | #087F73 | #FFFFFF |
+| violet | #7652D6 | #FFFFFF |
+
+```css
+.ui-kit.orders {
+  --ui-primary: #087f73;
+  --ui-on-primary: #fff;
+  --ui-focus: #06766a;
+  --ui-control-radius: 8px;
+  --ui-radius: 12px;
+}
+```
+
+| 用途 | 变量或组件 |
 | --- | --- |
-| 工作区顶栏 | 品牌黄 #FBCE07 配深色文字，当前页白底黑色下划线。账号按钮使用姓名首字，窄屏折叠角色与副标题。 |
-| 页面与控件 | 工作区正文 13 px，辅助信息 12 px，标题 19 至 22 px。面板圆角 12 px、控件 10 px、筛选按钮 22 px。 |
-| 操作 | 主操作黑底黄字，新增和删除统一红色，图标按钮需要可读名称。链接使用蓝色下划线，键盘焦点有 2 px 轮廓。 |
-| 指标与环图 | 卡顶用细色带区分类别，Risk 与 Support Needed 使用深浅不同的黄底。数字使用等宽数字，环图和图例共用一组记录。 |
-| 已读与未读 | 未读卡为浅黄渐变，已读为白底。眼睛图标带文字标签，打开时由宿主按用户、页面和记录标识更新。 |
-| 台账与表单 | 按项目交替底色，同一项目合并单元格；窄屏在表格内滚动。表单输入白底，正式负责人只读。 |
+| 主要操作与选中态 | `--ui-primary`、`--ui-on-primary`、`--ui-primary-soft` |
+| 页面底色、面板、边框 | `--ui-canvas`、`--ui-surface`、`--ui-border` |
+| 正文与说明 | `--ui-font`、`--ui-ink`、`--ui-muted`。工作区正文 13 px，辅助文字 12 px |
+| 圆角 | 控件 `--ui-control-radius` 为 8 px，面板 `--ui-radius` 为 12 px，选项 `--ui-pill-radius` 为 22 px |
+| 焦点与链接 | `--ui-focus` 控制键盘焦点，`--ui-link` 用于可打开的记录 |
+| 状态标签 | `StatusTag` 接收文字和颜色。状态色独立于主题，默认中性背景，可用 `soft` 显示浅色背景 |
 
-## 状态与范围
+## 交互和布局
 
-项目和 Gate 直接使用宿主提供的生效状态。普通状态可传入自定义显示名和颜色，筛选始终比较状态码。Delayed 使用固定红灯。库内不重算项目状态，不推断用户的授权范围。
+- 主题色用于主要操作和选中项，危险操作保留独立的红色。图标按钮需要可读名称，禁用态和键盘焦点保持可辨认。
+- 人员选择器按名称、邮箱和 ID 搜索，选中值使用 ID。用方向键移动、回车选择、Esc 关闭。可用 `multiple` 开启多选。
+- 工作区导航当前项由接入方传入。账号、角色和末端操作均可省略。表格根据容器宽度改为内部横向滚动。
+- 状态灯同时显示文字，图例可以通过键盘聚焦。未读卡使用主题浅底和左侧标记。记录弹窗一次显示六条，翻页回到顶部，关闭后恢复焦点。
+- 样式使用局部作用域、容器查询和带前缀的工具类。下拉菜单、对话框及提示浮层从触发区域同步主题。减少动态效果时不播放过渡。
 
-| 使用位置 | 允许的标准状态 |
-| --- | --- |
-| 项目、Gate | Not Started 灰、On Track 绿、Need Attention 黄、Delayed 红、Pause 灰、Stopped 灰、Completed 蓝 |
-| Action、Support | Not Started 灰、In Progress 绿、Finished 蓝、Delayed 红 |
-| Risk | At Risk 黄、Resolved 蓝 |
+## 页面数据约定
 
-- **总体战略进展** 按项目 ID 去重，剔除非战略、暂停、停止的项目。展示站按战役 ID 与类型成对限定范围，接入时用 `campaignTypes` 提供这份可见清单。Compass 和 Cost Saving 归入 Winning Portfolio，渠道显示为 Channel Excellence。Completed 在图例末尾。Delayed 只计算汇总状态为 Delayed 且有已确认超期日期的末级 Gate 所属项目。Risk 和 Support Needed 只计算升级至 LLT 的未关闭事项涉及的项目，同一项目的多条记录在明细逐条显示。
-- **项目列表** 默认选择 On Track、Need Attention、Delayed。只以末级 Gate 作为阶段筛选项。台账统计所有未关闭事项，包括下周到期或没有日期的行动。0 条禁用，1 条直开，多条分页，每页 6 条。
-- **Cadence 周会** 顶部卡固定统计当前类型的可见项目。In Progress 包含 On Track、Need Attention 和 Delayed，联动筛选只选前两类 Gate。This Week's Focus 取本周有 Gate 开始或结束的非 Delayed 项目，父级日期可命中子级。No Updates in 7 Days 包含最近活动已满七天及无活动日期的项目。周会默认还勾选 Pause。手动调整下方条件会解除卡片联动，不影响上方计数与事项栏。
-- **周会事项** 展示未关闭的 Risk 和 Support，Action 只展示已逾期及今天到本周日到期的记录。周一为一周起点，默认按北京时间取今天。按项目、Gate、事项的 ID 组合区分记录，名称仅用于展示。风险显示创建日期，行动与支持显示负责人、截止日期及可选的改期原因。
-- **项目建档** 战役限定候选人，切换战役时清空 Sub-project Owner。Initiative Owner 来自所选战役。提交成功前保留输入，失败时允许重试。
+四个模板支持 `title` 和 `labels`。可自定义的字段为 `project`、`group`、`stage`、`owner`、`stageOwner` 和 `groupOwner`，未提供的字段沿用中文默认值。数据结构见 [类型定义](./src/domain/types.ts)。项目、阶段和事项应使用稳定 ID。日期使用 `YYYY-MM-DD`。
 
-## 复用来源
+### 数据看板
 
-以下路径相对上游 `frontend/src/`，接入示例见 [examples](./examples)。
+按项目 ID 去重，排除暂停和停止的项目。普通模式可传 `isStrategy: false` 排除单个项目。传入 `campaignTypes` 将分组 ID 映射到类型，严格模式只统计显式标记 `isStrategy: true` 且映射匹配的记录。没有匹配数据的类型保留零值图。
 
-| 本库资产 | 上游依据 |
-| --- | --- |
-| Button、Input、Textarea、Card、Table、品牌变量 | `components/ui/`、`index.css` |
-| WorkspaceHeader | `app/v4/WorkspaceFrame.tsx`、`app/v4/native.css` |
-| PersonPicker、SearchablePick、ChoiceButtons | `components/business/person-picker.tsx`、`searchable-pick.tsx`、`choice-buttons.tsx` |
-| GateStatus、ItemStatus | `app/v4/lights.ts`、`app/v4/model.ts`、`features/v4-boards/BoardItemStatus.tsx` |
-| MetricCards、StatusRing、ReviewItemCard、ReviewGallery | `features/v4-boards/` 内的 BoardMetricCards、StatusRing、BoardItemCard、BoardReviewHeader、CadenceItemGallery |
-| DashboardTemplate | `features/v4-boards/Boards.tsx`、`DashboardGallery.tsx`、`DashboardDeadlineCards.tsx` |
-| LedgerTemplate | `features/v4-portfolio/Ledger.tsx`、`ProjectFilters.tsx`、`ledger-filters.ts` |
-| CadenceTemplate | `features/v4-boards/Boards.tsx`、`CadenceProjectCounts.tsx`、`CadenceItems.tsx`、`review.ts` |
-| IntakeTemplate | `features/v4-intake/NativeIntake.tsx`、`Fields.tsx`、`PeoplePicker.tsx` |
+仅传 `projects` 可按状态筛选项目。传入 `items` 后启用关注事项明细，按关联项目数统计需要关注的未关闭风险和协助事项。逾期明细使用末级阶段的 `delayedSince`。项目和阶段的生效状态由接入应用计算，控件只展示结果。
 
-保留了模板库的战役筛选、事项分类与仅看未读开关。四个模板使用统一的简化数据模型，宿主映射已授权数据，负责路由、版本冲突、状态计算和持久化。上游的后台管理、邮件规则、登录、Excel 导入以及各项目类型的专用全量字段不随组件库交付。
+### 分组表格与事项看板
+
+分组表格以末级阶段为行，默认勾选按计划、需关注、已逾期。事项看板默认还勾选暂停。手动筛选只改变下方列表，各类型分别保存筛选。未关闭事项按 `projectId`、`gateId` 和事项 ID 关联。单条可直接打开，多条使用分页弹窗。
+
+事项看板的“进行中”统计按计划、需关注及已逾期项目，点击后展示前两类阶段。“本周关注”取本周有阶段开始或结束且项目未逾期的记录。“7 天未更新”包括无活动日期的项目。任务分为已逾期和今天到本周日到期两组。风险显示创建日期，任务和协助显示截止日期。默认使用北京时间，可通过 `today` 指定参考日期。
+
+### 新建表单
+
+分组决定候选人员和只读的分组负责人。切换分组时清空负责人。提交回调支持 Promise，等待期间防止重复提交，失败保留草稿。
+
+## 来源与维护
+
+样式最初提取自 [Project Fusion V4 工作区](https://github.com/lukaixin/projectfusion/tree/5336d27e98b2ddedb40b1e9ccb4a6c42245ec179/frontend/src)。本库独立维护，不依赖来源项目的运行环境。新增组件时同步更新公开入口、可运行示例、目录和接入说明。示例使用虚构数据，产品名称、权限与业务规则由具体应用决定。

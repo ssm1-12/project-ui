@@ -4,7 +4,7 @@ import type { PortfolioProject } from "../domain/types";
 import { ChoiceButtons } from "./ChoiceButtons";
 
 export function typeLabel(type: string) {
-  return projectType(type) || "其他项目";
+  return projectType(type) || "未分类";
 }
 
 function projectTypes(projects: readonly PortfolioProject[]) {
@@ -20,13 +20,14 @@ export function useProjectType(projects: readonly PortfolioProject[]) {
   return { type, setType, scope };
 }
 
-export function ProjectTypes({ projects, value, onChange }: {
+export function ProjectTypes({ projects, label, value, onChange }: {
   projects: readonly PortfolioProject[];
+  label: string;
   value: string;
   onChange: (type: string) => void;
 }) {
   const types = projectTypes(projects);
   if (types.length < 2) return null;
-  return <ChoiceButtons label="项目类型" value={value} onChange={onChange}
+  return <ChoiceButtons label={label} value={value} onChange={onChange}
     options={types.map((value) => ({ value, label: typeLabel(value) }))} />;
 }

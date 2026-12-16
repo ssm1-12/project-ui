@@ -10,5 +10,6 @@ export function distinctProjects(projects: readonly PortfolioProject[]) {
 }
 
 export function projectType(type?: string) {
-  return type === "渠道" ? "Channel Excellence" : type ?? "";
+  // Legacy aliases must identify the same type for both filtering and chart grouping.
+  return type === "Channel Excellence" ? "渠道" : type ?? "";
 }

@@ -1,29 +1,29 @@
 import { useState } from "react";
-import { LedgerTemplate, type PortfolioProject, type ReviewItem } from "@project-fusion/ui";
-import "@project-fusion/ui/styles.css";
+import { LedgerTemplate, type PortfolioProject, type ReviewItem } from "@project-ui/react";
+import "@project-ui/react/styles.css";
 
 const projects: PortfolioProject[] = [{
-  id: "pilot", name: "仓配试点", type: "Compass",
-  campaign: { id: "supply", label: "供应链提效" }, owner: "试点小组",
-  status: { code: "Need Attention" },
-  gates: [{ id: "g1", name: "G1", status: { code: "Need Attention" }, children: [
-    { id: "g1-1", name: "G1-1", description: "现场验证", owner: "运营小组",
-      status: { code: "On Track" }, planEnd: "2026-12-15" },
-    { id: "g1-2", name: "G1-2", description: "交付确认", owner: "验收小组",
-      status: { code: "Need Attention" }, planEnd: "2026-12-18" },
+  id: "share", name: "文档共享", type: "产品研发", owner: "陈青",
+  campaign: { id: "tools", label: "协作工具" }, status: { code: "On Track" },
+  gates: [{ id: "release", name: "发布准备", status: { code: "On Track" }, children: [
+    { id: "test", name: "权限测试", description: "检查访客和成员的可见范围", owner: "林舟",
+      status: { code: "On Track" }, planEnd: "2026-12-18" },
+    { id: "guide", name: "操作指引", description: "补充链接分享示例", owner: "陈青",
+      status: { code: "On Track" }, planEnd: "2026-12-23" },
   ] }],
 }];
 const items: ReviewItem[] = [{
-  id: "r1", kind: "Risk", title: "验收材料待补齐", status: "At Risk", viewed: false,
-  projectId: "pilot", gateId: "g1-2", project: "仓配试点", gate: "G1-2",
+  id: "guest", kind: "Action", title: "验证访客权限", status: "Delayed", viewed: false,
+  projectId: "share", gateId: "test", project: "文档共享", gate: "权限测试",
+  owner: "林舟", date: "2026-12-14", note: "检查访客能否编辑只读文档。",
 }];
 
 export default function LedgerExample() {
   const [detail, setDetail] = useState("");
-  return <div className="fusion-ui">
-    <LedgerTemplate projects={projects} items={items}
+  return <div className="ui-kit">
+    <LedgerTemplate projects={projects} items={items} today="2026-12-16"
       onOpenGate={(project, gate) => setDetail(project.name + " / " + gate.name)}
-      onOpenItem={item => setDetail(item.title)} />
+      onOpenItem={item => setDetail([item.title, item.note].filter(Boolean).join(" · "))} />
     {detail && <p role="status">{detail}</p>}
   </div>;
 }

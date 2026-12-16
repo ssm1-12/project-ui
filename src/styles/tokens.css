@@ -1,34 +1,72 @@
-.fusion-ui {
-  --fusion-font: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  --fusion-yellow: #fbce07;
-  --fusion-brand-ink: #1b1b1b;
-  --fusion-ink: #1f2329;
-  --fusion-red: #d22630;
-  --fusion-link: #145bb7;
-  --fusion-cream: #fff7d9;
-  --fusion-canvas: #f4f5f7;
-  --fusion-field: #fafafb;
-  --fusion-field-line: #efefef;
-  --fusion-surface: #fff;
-  --fusion-border: #e7e8ec;
-  --fusion-muted: #585e68;
-  --fusion-focus: #1264ac;
-  --fusion-light-gray: #75808d;
-  --fusion-light-yellow: #f0ae00;
-  --fusion-light-green: #178a50;
-  --fusion-light-blue: #2563eb;
-  --fusion-light-red: #e31b23;
-  --fusion-item-track: #168b56;
-  --fusion-item-attention: #eda300;
-  --fusion-item-pause: #e51b23;
-  --fusion-item-complete: #418bc4;
-  --fusion-item-stopped: #8b9aa7;
-  --fusion-gate-root-border: #a36c00;
-  --fusion-gate-child-border: #d5bb79;
-  --fusion-control-radius: 10px;
-  --fusion-radius: 12px;
-  --fusion-radius-md: calc(var(--fusion-radius) * 0.8);
-  --fusion-pill-radius: 22px;
-  --fusion-panel-shadow: 0 1px 2px #1b1b1b0a, 0 4px 16px #1b1b1b0c;
-  --fusion-dialog-shadow: 0 14px 56px #14192033;
+/* Private preset values inherit from the document or the nearest local theme.
+   Only kit roots publish component variables. Host overrides take precedence. */
+@layer ui-kit-base {
+  :where(html, .ui-kit, .fusion-ui)[data-ui-theme="amber"] {
+    --_ui-accent: #ffcf32;
+    --_ui-contrast: #1c2028;
+    --_ui-focus: #906600;
+    --_ui-inverse: initial;
+  }
+  :where(html, .ui-kit, .fusion-ui)[data-ui-theme="blue"] {
+    --_ui-accent: #3666e9;
+    --_ui-contrast: #fff;
+    --_ui-focus: #2852c7;
+    --_ui-inverse: #c0d3ff;
+  }
+  :where(html, .ui-kit, .fusion-ui)[data-ui-theme="teal"] {
+    --_ui-accent: #087f73;
+    --_ui-contrast: #fff;
+    --_ui-focus: #06766a;
+    --_ui-inverse: #95e8da;
+  }
+  :where(html, .ui-kit, .fusion-ui)[data-ui-theme="violet"] {
+    --_ui-accent: #7652d6;
+    --_ui-contrast: #fff;
+    --_ui-focus: #6844c4;
+    --_ui-inverse: #d9caff;
+  }
+
+  :where(.ui-kit, .fusion-ui) {
+    --ui-font: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ui-ink-strong: #1c2028;
+    --ui-ink: #222632;
+    --ui-muted: #5d6676;
+    --ui-canvas: #f6f7f9;
+    --ui-surface: #fff;
+    --ui-field: #f9fafb;
+    --ui-field-line: #eef0f3;
+    --ui-border: #e2e5eb;
+
+    --ui-primary: var(--_ui-accent, #ffcf32);
+    --ui-on-primary: var(--_ui-contrast, var(--ui-ink-strong));
+    --ui-primary-soft: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface));
+    --ui-primary-line: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
+    --ui-primary-ink: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-ink-strong));
+    --ui-primary-hover: color-mix(in srgb, var(--ui-primary), black 9%);
+    --ui-inverse: var(--_ui-inverse, var(--ui-primary));
+    --ui-focus: var(--_ui-focus, #906600);
+    --ui-link: #195bb5;
+    --ui-red: #c62638;
+
+    /* Status colors are independent of the active theme. */
+    --ui-light-gray: #75808d;
+    --ui-light-yellow: #f0ae00;
+    --ui-light-green: #178a50;
+    --ui-light-blue: #2563eb;
+    --ui-light-red: #e31b23;
+    --ui-item-track: #168b56;
+    --ui-item-attention: #eda300;
+    --ui-item-pause: #e51b23;
+    --ui-item-complete: #418bc4;
+    --ui-item-stopped: #8b9aa7;
+    --ui-gate-root-border: #a36c00;
+    --ui-gate-child-border: #d5bb79;
+
+    --ui-control-radius: 8px;
+    --ui-radius: 12px;
+    --ui-radius-md: calc(var(--ui-control-radius) * .85);
+    --ui-pill-radius: 22px;
+    --ui-panel-shadow: 0 1px 2px rgb(18 30 50 / 4%);
+    --ui-dialog-shadow: 0 8px 32px rgb(18 30 50 / 14%), 0 2px 6px rgb(18 30 50 / 6%);
+  }
 }

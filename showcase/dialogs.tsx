@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { ArrowUpRight, Check, Copy, Search, X } from "lucide-react";
-import { pages, type PageId } from "./catalog";
+import { pages, pageIds, isTemplate, templateInfo, type PageId } from "./catalog";
 
 export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const origin = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -31,24 +31,54 @@ export function Modal({ title, children, close }: { title: string; children: Rea
 }
 
 export function SearchBody({ go }: { go: (page: PageId) => void }) {
+  const list = useId();
   const [query, setQuery] = useState("");
-  const entries = (Object.keys(pages) as PageId[]).filter((id) => {
+  const [index, select] = useState(0);
+  const term = query.normalize("NFKC").trim().toLowerCase();
+  const entries = pageIds.filter(id => {
     const page = pages[id];
-    return [id, page.label, page.en, page.group].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+    return [id, page.label, page.en, page.group, isTemplate(id) ? templateInfo[id].api : ""]
+      .join(" ").toLowerCase().includes(term);
   });
+  const active = entries[index] && list + index;
+  useEffect(() => {
+    if (active) document.getElementById(active)?.scrollIntoView({ block: "nearest" });
+  }, [active, query]);
   return <>
-    <label className="lab-search-field"><Search size={18} /><input aria-label="搜索模板、组件或指南" value={query}
-      onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && entries[0]) go(entries[0]); }}
-      placeholder="搜索模板、组件或指南…" /></label>
-    <div className="lab-search-results">{entries.map((id) => {
-      const { icon: Icon, label, group } = pages[id];
-      return <button key={id} onClick={() => go(id)}><Icon size={16} /><strong>{label}</strong><small>{group}</small><ArrowUpRight size={14} /></button>;
-    })}{!entries.length && <p>没有找到匹配的资产。</p>}</div>
+    <label className="lab-search-field"><Search size={18} />
+      <input autoFocus aria-label="搜索组件和示例" role="combobox" aria-expanded="true" aria-controls={list}
+        aria-activedescendant={active} autoComplete="off" value={query} placeholder="搜索名称或组件名"
+        onChange={e => { setQuery(e.target.value); select(0); }}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing || !entries.length) return;
+          if (e.key === "Enter") { e.preventDefault(); go(entries[index]); }
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            select(current => (current + (e.key === "ArrowDown" ? 1 : -1) + entries.length) % entries.length);
+          }
+        }} />
+    </label>
+    <div id={list} className="lab-search-results" role="listbox" aria-label="搜索结果">
+      {entries.map((id, i) => {
+        const { icon: Icon, label, group } = pages[id];
+        return <button key={id} id={list + i} role="option" tabIndex={-1} data-active={i === index}
+          aria-selected={i === index} onPointerMove={() => select(i)} onClick={() => go(id)}>
+          <Icon size={16} /><strong>{label}</strong><small>{group}</small><ArrowUpRight size={14} />
+        </button>;
+      })}
+    </div>
+    {!entries.length && <p className="lab-empty" role="status">没有匹配的组件或页面。</p>}
   </>;
 }
 
 export function CodeBlock({ code, name = "TSX" }: { code: string; name?: string }) {
   const [result, setResult] = useState<"idle" | "done" | "error">("idle");
+  useEffect(() => { setResult("idle"); }, [code]);
+  useEffect(() => {
+    if (result !== "done") return;
+    const timeout = window.setTimeout(() => setResult("idle"), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [result]);
   async function copy() {
     try { await navigator.clipboard.writeText(code); setResult("done"); }
     catch { setResult("error"); }

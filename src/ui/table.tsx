@@ -4,10 +4,28 @@ import * as React from "react"
 import { cn } from "cn"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const viewport = React.useRef<HTMLDivElement>(null)
+  const [scrollable, setScrollable] = React.useState(false)
+  React.useEffect(() => {
+    const node = viewport.current
+    if (!node) return
+    const measure = () => setScrollable(node.scrollWidth > node.clientWidth)
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    if (node.firstElementChild) observer.observe(node.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
+      ref={viewport}
+      tabIndex={scrollable ? 0 : undefined}
+      role={scrollable ? "region" : undefined}
+      aria-label={scrollable ? props["aria-label"] || "横向滚动表格" : undefined}
       data-slot="table-container"
-      className="fu:relative fu:w-full fu:overflow-x-auto"
+      className="fu:relative fu:min-w-0 fu:w-full fu:overflow-x-auto"
     >
       <table
         data-slot="table"
@@ -22,7 +40,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("fu:[&_tr]:border-b", className)}
+      className={cn("fu:bg-muted/60 fu:[&_tr]:border-b", className)}
       {...props}
     />
   )
@@ -56,7 +74,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "fu:border-b fu:transition-colors fu:hover:bg-muted/50 fu:has-aria-expanded:bg-muted/50 fu:data-[state=selected]:bg-muted",
+        "fu:border-b fu:transition-colors fu:hover:bg-primary-soft fu:has-aria-expanded:bg-primary-soft fu:data-[state=selected]:bg-primary-soft",
         className
       )}
       {...props}

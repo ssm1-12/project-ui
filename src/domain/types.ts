@@ -37,7 +37,7 @@ export interface PortfolioProject {
   name: string;
   campaign: Option;
   type?: string;
-  /** Set false for projects outside the strategic dashboard. */
+  /** Set false to exclude a project from the dashboard. Strict scopes require true. */
   isStrategy?: boolean;
   owner: string;
   status: GateState;
@@ -61,7 +61,12 @@ export interface ReviewItem {
   dateLabel?: string;
   dateChangeReason?: string;
   status: ItemCode;
+  /** Optional display text. Filtering always uses the status code. */
+  statusLabel?: string;
   note?: string;
+  /** Include this open risk or request for help on the dashboard. */
+  escalated?: boolean;
+  /** @deprecated Use escalated. */
   escalateToLLT?: boolean;
   viewed: boolean;
 }

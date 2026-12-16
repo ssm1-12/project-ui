@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { CircleAlert, ClockAlert, Grid3X3, Heart, TrendingUp, TriangleAlert } from "lucide-react";
-import { ReviewMark } from "../domain/ReviewItemCard";
+import { kindLabels, ReviewMark } from "../domain/ReviewItemCard";
 import { businessDay, daysBetween } from "../domain/reviews";
-import { GateStatus, normalizeGateCode } from "../domain/status";
+import { GateStatus, normalizeGateCode, statusLabels } from "../domain/status";
 import type { Gate, GateCode, PortfolioProject, ReviewItem } from "../domain/types";
 import { MetricCards } from "../patterns/MetricCards";
 import { typeLabel } from "../patterns/ProjectTypes";
@@ -10,12 +10,14 @@ import { Gallery, ItemPanel, ReviewCounts } from "../patterns/ReviewGallery";
 import { StatusRing } from "../patterns/StatusRing";
 import { Button } from "../ui/button";
 import { chartGroups, dashboardProjects, dashboardRows, projectCount, statusParts, type CampaignTypes, type Deadline } from "./dashboard";
+import { templateLabels, type TemplateOptions } from "./labels";
 
-export interface DashboardProps {
+export interface DashboardProps extends TemplateOptions {
   projects: readonly PortfolioProject[];
   items?: readonly ReviewItem[];
+  /** Legacy title fallback. Explicit title takes precedence. */
   sector?: string;
-  /** Optional strict scope: authorized core campaign ID → project type. */
+  /** Optional strict scope: authorized group ID → project type. */
   campaignTypes?: CampaignTypes;
   today?: string;
   onOpenProject?: (project: PortfolioProject) => void;
@@ -32,26 +34,28 @@ function ProjectRow({ project, onOpen }: { project: PortfolioProject; onOpen?: D
 }
 
 // Preserve the project-only view when the host supplies no review data.
-function ProjectSummary({ projects, onOpenProject }: DashboardProps) {
+function ProjectSummary({ projects, onOpenProject, projectLabel }: DashboardProps & { projectLabel: string }) {
   const [filter, setFilter] = useState<GateCode | "">("");
   const visible = projects.filter(p => !filter || normalizeGateCode(p.status.code) === filter);
   const metrics = [
-    { code: "", label: "全部子项目", icon: Grid3X3, tone: undefined },
-    { code: "On Track", label: "按计划", icon: TrendingUp, tone: "positive" },
-    { code: "Need Attention", label: "需关注", icon: CircleAlert, tone: "attention" },
-    { code: "Delayed", label: "Delayed", icon: ClockAlert, tone: "overdue" },
+    { code: "", label: "全部" + projectLabel, icon: Grid3X3, tone: undefined },
+    { code: "On Track", label: statusLabels["On Track"], icon: TrendingUp, tone: "positive" },
+    { code: "Need Attention", label: statusLabels["Need Attention"], icon: CircleAlert, tone: "attention" },
+    { code: "Delayed", label: statusLabels.Delayed, icon: ClockAlert, tone: "overdue" },
   ] as const;
   return <>
-    <MetricCards label="按项目状态筛选" cards={metrics.map(({ code, label, icon: Icon, tone }) => ({
+    <MetricCards label={"按" + projectLabel + "状态筛选"} cards={metrics.map(({ code, label, icon: Icon, tone }) => ({
       id: code || "all", label, icon: <Icon />, tone, selected: filter === code,
       count: projects.filter(p => !code || normalizeGateCode(p.status.code) === code).length,
       onClick: () => setFilter(filter === code ? "" : code),
     }))} />
     <div className="pf-summary">
-      <section className="pf-panel"><h3>项目状态分布</h3><StatusRing parts={statusParts(visible)} /></section>
-      <section className="pf-panel"><h3>子项目明细</h3>
+      <section className="pf-panel"><h3>{projectLabel}状态分布</h3>
+        <StatusRing parts={statusParts(visible)} label={projectLabel + "状态分布"} unit={"个" + projectLabel} />
+      </section>
+      <section className="pf-panel"><h3>{projectLabel}明细</h3>
         <div className="pf-project-list">{visible.map(p => <ProjectRow key={p.id} project={p} onOpen={onOpenProject} />)}</div>
-        {!visible.length && <p className="pf-empty" role="status">当前筛选下没有子项目。</p>}
+        {!visible.length && <p className="pf-empty" role="status">没有符合条件的{projectLabel}。</p>}
       </section>
     </div>
   </>;
@@ -63,8 +67,9 @@ function focusPanel(id: string) {
   panel?.scrollIntoView({ block: "start" });
 }
 
-function PortfolioBoard({ projects, items, campaignTypes, today: asOf, onOpenItem, onOpenGate, onOpenProject }: DashboardProps & {
+function PortfolioBoard({ projects, items, projectLabel, campaignTypes, today: asOf, onOpenItem, onOpenGate, onOpenProject }: DashboardProps & {
   items: readonly ReviewItem[];
+  projectLabel: string;
 }) {
   const prefix = useId();
   const today = businessDay(asOf);
@@ -78,75 +83,76 @@ function PortfolioBoard({ projects, items, campaignTypes, today: asOf, onOpenIte
       <div><ReviewMark viewed={viewed} />{open
         ? <Button type="button" variant="link" onClick={open}>{project.name}</Button>
         : <strong>{project.name}</strong>}</div>
-      <div>{gate.owner || project.owner} · {due}</div>
+      <div>{gate.owner || project.owner || "未分配"} · {due}</div>
     </article>;
   }
   return <>
-    <MetricCards label="项目摘要" cards={[
-      { id: "total", label: "项目总数", icon: <Grid3X3 />, count: projects.length },
-      { id: "late", label: "Delayed", icon: <ClockAlert />, tone: "overdue", count: delayed,
+    <MetricCards label={projectLabel + "摘要"} cards={[
+      { id: "total", label: projectLabel + "总数", icon: <Grid3X3 />, count: projects.length },
+      { id: "late", label: statusLabels.Delayed, icon: <ClockAlert />, tone: "overdue", count: delayed,
         controls: prefix + "late", onClick: () => focusPanel(prefix + "late") },
-      { id: "risk", label: "Risk", icon: <TriangleAlert />, tone: "risk", count: projectCount(risk),
+      { id: "risk", label: kindLabels.Risk, icon: <TriangleAlert />, tone: "risk", count: projectCount(risk),
         controls: prefix + "risk", onClick: () => focusPanel(prefix + "risk") },
-      { id: "support", label: "Support Needed", icon: <Heart />, tone: "support", count: projectCount(support),
+      { id: "support", label: kindLabels.Support, icon: <Heart />, tone: "support", count: projectCount(support),
         controls: prefix + "support", onClick: () => focusPanel(prefix + "support") },
     ]} />
-    {groups.length ? <section className="pf-panel pf-chart-panel" aria-label="项目状态分布">
-      <ul className="pf-legend" aria-label="子项目状态颜色说明">
+    {groups.length ? <section className="pf-panel pf-chart-panel" aria-label={projectLabel + "状态分布"}>
+      <ul className="pf-legend" aria-label={projectLabel + "状态颜色说明"}>
         {statusParts(projects).map(part => <li key={part.id}><i style={{ background: part.color }} />{part.label}</li>)}
       </ul>
-      <div className="pf-chart-groups" data-paired={groups.length === 2 && groups[0].charts.length === 2}>
-        {groups.map(({ label, charts }) => <section className="pf-chart-group" key={label}>
-          <h3>{label}<b>{charts.reduce((n, chart) => n + chart.rows.length, 0)}</b></h3>
-          <div className="pf-charts">{charts.map(({ type, rows, parts }) => {
-            const ids = new Set(rows.map(p => p.id));
-            const count = (list: ReviewItem[]) => projectCount(list.filter(i => ids.has(i.projectId!)));
-            return <article className="pf-chart" key={type}>
-              <header><h4>{type}</h4>
-                <Gallery title={type} rows={rows} text={p => [p.name, p.campaign.label, p.owner].join(" ")}
-                  render={project => <ProjectRow key={project.id} project={project} onOpen={onOpenProject} />} />
-              </header>
-              <div className="pf-chart-content">
-                <StatusRing parts={parts} label={type} unit="子项目" layout="segments" />
-                <div className="pf-issue-totals">
-                  <div data-tone="risk"><b>{count(risk)}</b>Risk</div>
-                  <div data-tone="support"><b>{count(support)}</b>Support Needed</div>
-                </div>
+      <div className="pf-chart-groups">
+        {groups.map(({ type, rows, parts }) => {
+          const label = typeLabel(type);
+          const ids = new Set(rows.map(p => p.id));
+          const count = (list: ReviewItem[]) => projectCount(list.filter(i => ids.has(i.projectId!)));
+          return <article className="pf-chart" key={type}>
+            <header><h3>{label}</h3>
+              <Gallery title={label} rows={rows} text={p => [p.name, p.campaign.label, p.owner].join(" ")}
+                render={project => <ProjectRow key={project.id} project={project} onOpen={onOpenProject} />} />
+            </header>
+            <div className="pf-chart-content">
+              <StatusRing parts={parts} label={label} unit={"个" + projectLabel} layout="segments" />
+              <div className="pf-issue-totals">
+                <div data-tone="risk"><b>{count(risk)}</b>{kindLabels.Risk}</div>
+                <div data-tone="support"><b>{count(support)}</b>{kindLabels.Support}</div>
               </div>
-            </article>;
-          })}</div>
-        </section>)}
+            </div>
+          </article>;
+        })}
       </div>
-    </section> : <p className="pf-empty" role="status">当前筛选下没有子项目。</p>}
-    <section id={prefix + "late"} className="pf-review-group" aria-label="Delayed" tabIndex={-1}>
-      <div className="pf-section-title"><h3>Delayed</h3><ReviewCounts rows={late} />
-        <Gallery title="Delayed" rows={late} render={deadline} text={r => [r.project.name, r.gate.name, r.gate.owner].join(" ")} />
+    </section> : <p className="pf-empty" role="status">没有符合条件的{projectLabel}。</p>}
+    <section id={prefix + "late"} className="pf-review-group" aria-label={statusLabels.Delayed} tabIndex={-1}>
+      <div className="pf-section-title"><h3>{statusLabels.Delayed}</h3><ReviewCounts rows={late} />
+        <Gallery title={statusLabels.Delayed} rows={late} render={deadline} text={r => [r.project.name, r.gate.name, r.gate.owner].join(" ")} />
       </div>
-      {!!late.length && <div className="pf-deadlines">{late.slice(0, 3).map(deadline)}</div>}
+      {late.length ? <div className="pf-deadlines">{late.slice(0, 3).map(deadline)}</div>
+        : <p className="pf-empty">暂无逾期记录</p>}
     </section>
     <div className="pf-issue-panels">
-      <ItemPanel id={prefix + "risk"} title="Risk" kind="Risk" items={risk} today={today} onOpenItem={onOpenItem} />
-      <ItemPanel id={prefix + "support"} title="Support Needed" kind="Support" items={support} today={today} onOpenItem={onOpenItem} />
+      <ItemPanel id={prefix + "risk"} title={kindLabels.Risk} kind="Risk" items={risk} today={today} onOpenItem={onOpenItem} />
+      <ItemPanel id={prefix + "support"} title={kindLabels.Support} kind="Support" items={support} today={today} onOpenItem={onOpenItem} />
     </div>
   </>;
 }
 
-export function DashboardTemplate({ projects, items, sector, ...props }: DashboardProps) {
+export function DashboardTemplate({ projects, items, sector, title, labels, ...props }: DashboardProps) {
+  const heading = title || sector || "数据看板";
+  const names = templateLabels(labels);
   const [campaign, setCampaign] = useState("");
   const all = dashboardProjects(projects, props.campaignTypes);
   const campaigns = new Map(all.map(p => [p.campaign.id, p.campaign.label]));
   const selected = campaigns.has(campaign) ? campaign : "";
   const scope = all.filter(p => !selected || p.campaign.id === selected);
-  return <section className="pf-page pf-dashboard" aria-label="总体战略进展">
-    <div className="pf-page-head"><h2>{sector || "总体战略进展"}</h2>
-      <label className="pf-inline-label">核心战役
-        <select value={selected} onChange={e => setCampaign(e.target.value)}>
-          <option value="">全部战役</option>
+  return <section className="pf-page pf-dashboard" aria-label={heading}>
+    <div className="pf-page-head"><h2>{heading}</h2>
+      <label className="pf-inline-label">{names.group}
+        <select aria-label={names.group} value={selected} onChange={e => setCampaign(e.target.value)}>
+          <option value="">全部{names.group}</option>
           {Array.from(campaigns, ([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
     </div>
-    {items ? <PortfolioBoard key={selected} projects={scope} items={items} {...props} />
-      : <ProjectSummary projects={scope} onOpenProject={props.onOpenProject} />}
+    {items ? <PortfolioBoard key={selected} projectLabel={names.project} projects={scope} items={items} {...props} />
+      : <ProjectSummary projectLabel={names.project} projects={scope} onOpenProject={props.onOpenProject} />}
   </section>;
 }

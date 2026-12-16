@@ -1,0 +1,70 @@
+/* 0.2 hosts can still supply the original container and reference its colors directly. */
+@layer ui-kit-base {
+  :where(.fusion-ui) {
+    --fusion-font: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    --fusion-yellow: var(--_ui-accent, #fbce07);
+    --fusion-brand-ink: #1b1b1b;
+    --fusion-ink: #1f2329;
+    --fusion-red: #d22630;
+    --fusion-link: #145bb7;
+    --fusion-cream: color-mix(in srgb, var(--fusion-yellow) 14%, var(--fusion-surface));
+    --fusion-canvas: #f4f5f7;
+    --fusion-field: #fafafb;
+    --fusion-field-line: #efefef;
+    --fusion-surface: #fff;
+    --fusion-border: #e7e8ec;
+    --fusion-muted: #585e68;
+    --fusion-focus: #1264ac;
+    --fusion-light-gray: #75808d;
+    --fusion-light-yellow: #f0ae00;
+    --fusion-light-green: #178a50;
+    --fusion-light-blue: #2563eb;
+    --fusion-light-red: #e31b23;
+    --fusion-item-track: #168b56;
+    --fusion-item-attention: #eda300;
+    --fusion-item-pause: #e51b23;
+    --fusion-item-complete: #418bc4;
+    --fusion-item-stopped: #8b9aa7;
+    --fusion-gate-root-border: #a36c00;
+    --fusion-gate-child-border: #d5bb79;
+    --fusion-control-radius: 10px;
+    --fusion-radius: 12px;
+    --fusion-radius-md: calc(var(--fusion-radius) * 0.8);
+    --fusion-pill-radius: 22px;
+    --fusion-panel-shadow: 0 1px 2px #1b1b1b0a, 0 4px 16px #1b1b1b0c;
+    --fusion-dialog-shadow: 0 14px 56px #14192033;
+
+    --ui-font: var(--fusion-font);
+    --ui-ink-strong: var(--fusion-brand-ink);
+    --ui-ink: var(--fusion-ink);
+    --ui-muted: var(--fusion-muted);
+    --ui-canvas: var(--fusion-canvas);
+    --ui-surface: var(--fusion-surface);
+    --ui-field: var(--fusion-field);
+    --ui-field-line: var(--fusion-field-line);
+    --ui-border: var(--fusion-border);
+    --ui-primary: var(--fusion-yellow);
+    --ui-primary-soft: var(--fusion-cream);
+    --ui-focus: var(--fusion-focus);
+    --ui-link: var(--fusion-link);
+    --ui-red: var(--fusion-red);
+    --ui-light-gray: var(--fusion-light-gray);
+    --ui-light-yellow: var(--fusion-light-yellow);
+    --ui-light-green: var(--fusion-light-green);
+    --ui-light-blue: var(--fusion-light-blue);
+    --ui-light-red: var(--fusion-light-red);
+    --ui-item-track: var(--fusion-item-track);
+    --ui-item-attention: var(--fusion-item-attention);
+    --ui-item-pause: var(--fusion-item-pause);
+    --ui-item-complete: var(--fusion-item-complete);
+    --ui-item-stopped: var(--fusion-item-stopped);
+    --ui-gate-root-border: var(--fusion-gate-root-border);
+    --ui-gate-child-border: var(--fusion-gate-child-border);
+    --ui-control-radius: var(--fusion-control-radius);
+    --ui-radius: var(--fusion-radius);
+    --ui-radius-md: var(--fusion-radius-md);
+    --ui-pill-radius: var(--fusion-pill-radius);
+    --ui-panel-shadow: var(--fusion-panel-shadow);
+    --ui-dialog-shadow: var(--fusion-dialog-shadow);
+  }
+}

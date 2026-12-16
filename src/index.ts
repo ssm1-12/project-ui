@@ -1,5 +1,5 @@
 export * from "./domain/types";
-export { GateStatus, ItemStatus, gateCodes, gateColor, statusLabels, normalizeGateCode, itemCodes } from "./domain/status";
+export { StatusTag, GateStatus, ItemStatus, gateCodes, gateColor, statusLabels, normalizeGateCode, itemCodes, itemStatusLabels } from "./domain/status";
 export { ReviewItemCard, ReviewMark, kindLabels } from "./domain/ReviewItemCard";
 export * from "./patterns/WorkspaceHeader";
 export * from "./patterns/MetricCards";
@@ -8,9 +8,11 @@ export * from "./patterns/ChoiceButtons";
 export * from "./patterns/SearchablePick";
 export * from "./patterns/PersonPicker";
 export { ReviewGallery, type ReviewGalleryProps } from "./patterns/ReviewGallery";
+export { defaultTemplateLabels, type TemplateLabels, type TemplateOptions } from "./templates/labels";
 export * from "./templates/DashboardTemplate";
 export { LedgerTemplate, type LedgerProps } from "./templates/LedgerTemplate";
 export * from "./templates/CadenceTemplate";
+export { CadenceTemplate as TaskBoardTemplate, type CadenceProps as TaskBoardProps } from "./templates/CadenceTemplate";
 export * from "./templates/IntakeTemplate";
 export { Button } from "./ui/button";
 export { Input } from "./ui/input";

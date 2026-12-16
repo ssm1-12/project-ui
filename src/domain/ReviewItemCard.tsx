@@ -4,10 +4,10 @@ import { ItemStatus } from "./status";
 import { businessDay, dateOnly, daysBetween, isClosed } from "./reviews";
 import type { ItemKind, ReviewItem } from "./types";
 
-export const kindLabels: Record<ItemKind, string> = { Action: "行动", Risk: "风险", Support: "支持" };
+export const kindLabels: Record<ItemKind, string> = { Action: "任务", Risk: "风险", Support: "协助" };
 
 export function ReviewMark({ viewed, count }: { viewed: boolean; count?: number }) {
-  const label = (viewed ? "已查看" : "未查看") + (count === undefined ? "" : " " + count);
+  const label = (viewed ? "已读" : "未读") + (count === undefined ? "" : " " + count);
   const Icon = viewed ? Eye : EyeClosed;
   return <span role="img" className="pf-read-mark" title={label} aria-label={label} data-viewed={viewed}>
     <Icon size={14} aria-hidden />{count !== undefined && <b>{count}</b>}
@@ -27,7 +27,7 @@ export function ReviewItemCard({ item, onOpen, today }: {
     <span className="pf-item-context" title={[item.project, item.gate].filter(Boolean).join(" | ")}>
       {item.project}{item.gate && " | " + item.gate}
     </span>
-    <ItemStatus code={item.status} />
+    <ItemStatus code={item.status} label={item.statusLabel} />
     <strong title={item.title}>{item.title}</strong>
     {!risk && <span className="pf-item-owner" title={item.owner}>{item.owner || "未分配"}</span>}
     {item.note && <span className="pf-item-note" title={item.note}>{item.note}</span>}

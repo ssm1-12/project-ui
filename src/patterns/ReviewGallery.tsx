@@ -5,6 +5,7 @@ import { ReviewItemCard, ReviewMark } from "../domain/ReviewItemCard";
 import { itemKey } from "../domain/reviews";
 import type { ReviewItem } from "../domain/types";
 import { Button } from "../ui/button";
+import { usePortalTheme } from "../ui/portal-theme";
 import { Input } from "../ui/input";
 
 export function ReviewCounts({ rows }: { rows: readonly { viewed?: boolean }[] }) {
@@ -24,7 +25,7 @@ export function Gallery<T>({ title, rows, render, text, onClose }: {
   /** Supply onClose when a host control has already opened the gallery. */
   onClose?: () => void;
 }) {
-  const content = useRef<HTMLDivElement>(null);
+  const { triggerRef, portalRef, content } = usePortalTheme();
   const body = useRef<HTMLDivElement>(null);
   const origin = useRef(typeof document !== "undefined" ? document.activeElement : null);
   const [open, setOpen] = useState(false);
@@ -47,13 +48,13 @@ export function Gallery<T>({ title, rows, render, text, onClose }: {
     }
   }
   return <Dialog.Root open={onClose ? true : open} onOpenChange={toggle}>
-    {!onClose && <Dialog.Trigger asChild>
-      <Button type="button" size="sm" variant="outline" disabled={!rows.length}
+    {onClose ? <span hidden ref={triggerRef} /> : <Dialog.Trigger asChild>
+      <Button ref={triggerRef} type="button" size="sm" variant="outline" disabled={!rows.length}
         aria-label={"查看全部 " + title + " " + rows.length}>查看全部</Button>
     </Dialog.Trigger>}
     <Dialog.Portal>
-      <Dialog.Overlay className="fusion-ui pf-gallery-overlay" />
-      <Dialog.Content ref={content} className="fusion-ui pf-gallery" aria-describedby={undefined}
+      <Dialog.Overlay className="ui-kit pf-gallery-overlay" />
+      <Dialog.Content ref={portalRef} className="ui-kit pf-gallery" aria-describedby={undefined}
         onEscapeKeyDown={event => {
           // A host detail dialog can already own focus before Radix updates its layer stack.
           if (content.current?.getAttribute("aria-hidden") === "true") event.preventDefault();

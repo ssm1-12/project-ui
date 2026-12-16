@@ -18,10 +18,10 @@
       "vite/client"
     ],
     "paths": {
-      "@project-fusion/ui": [
+      "@project-ui/react": [
         "./src/index.ts"
       ],
-      "@project-fusion/ui/styles.css": [
+      "@project-ui/react/styles.css": [
         "./src/styles/index.css"
       ]
     }

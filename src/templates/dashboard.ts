@@ -5,7 +5,6 @@ import type { Gate, GateState, PortfolioProject, ReviewItem } from "../domain/ty
 import type { RingPart } from "../patterns/StatusRing";
 
 export type CampaignTypes = Readonly<Record<string, string>>;
-const chartType = (type?: string) => projectType(type) || "项目状态分布";
 
 export function dashboardProjects(projects: readonly PortfolioProject[], campaignTypes?: CampaignTypes) {
   return distinctProjects(projects).filter(project => {
@@ -13,7 +12,7 @@ export function dashboardProjects(projects: readonly PortfolioProject[], campaig
     if (!campaignTypes) return project.isStrategy !== false;
     const id = project.campaign.id;
     return project.isStrategy === true && !!project.type && Object.hasOwn(campaignTypes, id) &&
-      chartType(campaignTypes[id]) === chartType(project.type);
+      projectType(campaignTypes[id]) === projectType(project.type);
   });
 }
 
@@ -29,7 +28,7 @@ export interface Deadline {
 }
 
 export function dashboardRows(projects: readonly PortfolioProject[], items: readonly ReviewItem[], today: string) {
-  const escalated = openItems(items, projects).filter(item => item.escalateToLLT).sort(unreadFirst);
+  const escalated = openItems(items, projects).filter(item => item.escalated ?? item.escalateToLLT).sort(unreadFirst);
   const risk = escalated.filter(item => item.kind === "Risk");
   const support = escalated.filter(item => item.kind === "Support");
   const late: Deadline[] = [];
@@ -64,19 +63,14 @@ export function statusParts(projects: readonly PortfolioProject[]): RingPart[] {
 }
 
 export function chartGroups(projects: readonly PortfolioProject[], campaignTypes?: CampaignTypes) {
-  const groups = new Map<string, Map<string, PortfolioProject[]>>();
-  function rowsFor(type: string) {
-    const name = ["Compass", "Cost Saving"].includes(type) ? "Winning Portfolio" : type;
-    const group = groups.get(name) ?? new Map<string, PortfolioProject[]>();
-    if (!group.has(type)) group.set(type, []);
-    groups.set(name, group);
-    return group.get(type)!;
-  }
+  const groups = new Map<string, PortfolioProject[]>();
   // Keep the authorized charts visible even when a campaign filter leaves zero rows.
-  for (const type of Object.values(campaignTypes ?? {})) rowsFor(chartType(type));
-  for (const project of projects) rowsFor(chartType(project.type)).push(project);
-  return [...groups].sort(([, a], [, b]) => b.size - a.size).map(([label, group]) => ({
-    label,
-    charts: [...group].map(([type, rows]) => ({ type, rows, parts: statusParts(rows) })),
-  }));
+  for (const type of Object.values(campaignTypes ?? {})) groups.set(projectType(type), []);
+  for (const project of projects) {
+    const type = projectType(project.type);
+    const rows = groups.get(type);
+    if (rows) rows.push(project);
+    else groups.set(type, [project]);
+  }
+  return [...groups].map(([type, rows]) => ({ type, rows, parts: statusParts(rows) }));
 }

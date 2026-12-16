@@ -7,7 +7,7 @@ export interface RingPart {
   color: string;
 }
 
-export function StatusRing({ parts, label = "项目状态分布", unit = "个子项目", layout = "legend" }: {
+export function StatusRing({ parts, label = "状态分布", unit = "个", layout = "legend" }: {
   parts: readonly RingPart[];
   label?: string;
   unit?: string;
@@ -29,7 +29,7 @@ export function StatusRing({ parts, label = "项目状态分布", unit = "个子
     const text = [part.label, part.count, Math.round(percent) + "%"].join(" · ");
     return { part, start, percent, gap, x, y, right: x >= 0, labelY: 136 + 105 * y, text };
   });
-  // Push adjacent labels apart on each side of the ring, as in the V4 chart.
+  // Push adjacent labels apart on each side of the ring.
   for (const right of [true, false]) {
     const side = segments.filter(s => s.right === right).sort((a, b) => a.labelY - b.labelY);
     for (let i = 1; i < side.length; i++) side[i].labelY = Math.max(side[i].labelY, side[i - 1].labelY + 40);
@@ -50,7 +50,7 @@ export function StatusRing({ parts, label = "项目状态分布", unit = "个子
           <stop offset="0%" stopColor={part.color} />
           <stop offset="100%" stopColor={"color-mix(in srgb, " + part.color + ", white 24%)"} />
         </linearGradient>)}</defs>
-      <circle cx="150" cy="136" r="69.5" fill="none" stroke="var(--fusion-field-line)" strokeWidth="22" />
+      <circle cx="150" cy="136" r="69.5" fill="none" stroke="var(--ui-field-line)" strokeWidth="22" />
       {segments.map(({ part, start, percent, gap, x, y, right, labelY, text }, i) => {
         const labelX = right ? 246 : 54;
         const textX = labelX + (right ? 4 : -4);
@@ -62,9 +62,9 @@ export function StatusRing({ parts, label = "项目状态分布", unit = "个子
             strokeDashoffset={-start - gap / 2} transform="rotate(-90 150 136)" />
           {labels && <>
             <polyline points={[150 + 83*x, 136 + 83*y, 150 + 94*x, 136 + 94*y, labelX, labelY].join(" ")}
-              fill="none" stroke="var(--fusion-muted)" strokeWidth="1.2" />
+              fill="none" stroke="var(--ui-muted)" strokeWidth="1.2" />
             <text x={textX} y={labelY - 5} textAnchor={right ? "start" : "end"} className="pf-segment-label">
-              {part.count} 个<tspan x={textX} dy="16">{Math.round(percent)}%</tspan>
+              {part.count}<tspan x={textX} dy="16">{Math.round(percent)}%</tspan>
             </text>
           </>}
         </g>;

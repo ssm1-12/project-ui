@@ -3,6 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Popover } from "radix-ui";
 import type { Option } from "../domain/types";
 import { Button } from "../ui/button";
+import { usePortalTheme } from "../ui/portal-theme";
 import { Input } from "../ui/input";
 
 type Selection =
@@ -30,10 +31,11 @@ function normalize(value: string) {
 
 export function SearchablePick(props: SearchablePickProps) {
   const { label, items, placeholder = "请选择", disabled, required } = props;
+  const { triggerRef, portalRef } = usePortalTheme();
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeId, setActiveId] = useState<string>();
   // Re-enabling a field must not reopen the previous search and steal focus.
   if (disabled && open) setOpen(false);
   const roster = new Map<string, Option>();
@@ -48,12 +50,14 @@ export function SearchablePick(props: SearchablePickProps) {
   if (open && !term && props.clearLabel && (selected.length || (props.multiple && options.length))) {
     options.unshift({ id: "", label: props.clearLabel });
   }
+  // The host may refresh or reorder choices while the search is open.
+  const activeIndex = activeId === undefined ? -1 : options.findIndex(item => item.id === activeId);
   const optionId = (index: number) => listId + "-" + index;
 
   function toggle(next: boolean) {
     setOpen(next);
     setQuery("");
-    setActiveIndex(-1);
+    setActiveId(undefined);
   }
 
   function select(id: string) {
@@ -71,8 +75,8 @@ export function SearchablePick(props: SearchablePickProps) {
 
   return <Popover.Root open={open && !disabled} onOpenChange={toggle}>
     <Popover.Trigger asChild>
-      <Button type="button" role="combobox" variant="outline" className="pf-pick-trigger"
-        id={props.id} name={props.name} disabled={disabled} aria-label={label}
+      <Button ref={triggerRef} type="button" role="combobox" variant="outline" className="pf-pick-trigger"
+        id={props.id} name={props.name} disabled={disabled} aria-label={label} data-placeholder={!choice || undefined}
         aria-description={choice || placeholder} aria-required={required} aria-invalid={props["aria-invalid"]}
         aria-describedby={props["aria-describedby"]} title={choice || undefined}
         onKeyDown={event => {
@@ -85,25 +89,25 @@ export function SearchablePick(props: SearchablePickProps) {
       </Button>
     </Popover.Trigger>
     <Popover.Portal>
-      <Popover.Content className="fusion-ui pf-pick-menu" align="start" sideOffset={4} collisionPadding={12}
+      <Popover.Content ref={portalRef} className="ui-kit pf-pick-menu" align="start" sideOffset={4} collisionPadding={12}
         aria-label={"搜索" + label}>
         <Input role="combobox" type="search" aria-label={"搜索" + label}
           placeholder={props.searchPlaceholder || "搜索" + label} autoComplete="off"
           aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={options[activeIndex] ? optionId(activeIndex) : undefined}
-          value={query} onChange={event => { setQuery(event.target.value); setActiveIndex(-1); }}
+          value={query} onChange={event => { setQuery(event.target.value); setActiveId(undefined); }}
           onKeyDown={event => {
             if (event.nativeEvent.isComposing) return;
             if (event.key === "Enter") {
               event.preventDefault();
-              const option = options[activeIndex] ?? (term ? options[0] : undefined);
+              const option = activeId !== undefined ? options[activeIndex] : term ? options[0] : undefined;
               if (option) select(option.id);
             } else if (options.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
               event.preventDefault();
               const step = event.key === "ArrowDown" ? 1 : -1;
               const start = activeIndex < 0 && step < 0 ? 0 : activeIndex;
               const index = (start + step + options.length) % options.length;
-              setActiveIndex(index);
+              setActiveId(options[index].id);
               document.getElementById(optionId(index))?.scrollIntoView({ block: "nearest" });
             }
           }} />

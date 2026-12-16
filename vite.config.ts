@@ -5,5 +5,6 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
+  resolve: { tsconfigPaths: true },
   build: { outDir: "site" },
 });

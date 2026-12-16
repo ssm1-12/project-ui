@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { X } from "lucide-react";
 import { Button } from "../ui/button";
+import { usePortalTheme } from "../ui/portal-theme";
 
 export interface WorkspaceAccount {
   name: string;
-  role: string;
+  role?: string;
   email?: string;
   businessLines?: string;
   accessScope?: string;
@@ -23,24 +24,25 @@ export interface WorkspaceHeaderProps {
 }
 
 function AccountButton({ account }: { account: WorkspaceAccount }) {
+  const { triggerRef, portalRef } = usePortalTheme();
   const name = account.name.trim() || account.email?.trim();
   const fields = [
     ["姓名", account.name],
     ["登录账号", account.email],
-    ["拥有角色", account.role],
+    ["角色", account.role],
     ["业务线", account.businessLines],
     ["授权范围", account.accessScope],
   ] as const;
   return <Dialog.Root>
     <Dialog.Trigger asChild>
-      <Button type="button" variant="ghost" className="pf-account" aria-label="查看我的用户信息">
+      <Button ref={triggerRef} type="button" variant="ghost" className="pf-account" aria-label="查看我的用户信息">
         <span className="pf-account-avatar" aria-hidden="true">{Array.from(name || "?")[0].toLocaleUpperCase()}</span>
-        <span className="pf-account-copy"><strong>{name}</strong><small>{account.role}</small></span>
+        <span className="pf-account-copy"><strong>{name}</strong>{account.role?.trim() && <small>{account.role}</small>}</span>
       </Button>
     </Dialog.Trigger>
     <Dialog.Portal>
-      <Dialog.Overlay className="fusion-ui pf-account-overlay" />
-      <Dialog.Content className="fusion-ui pf-account-dialog" aria-describedby={undefined}>
+      <Dialog.Overlay className="ui-kit pf-account-overlay" />
+      <Dialog.Content ref={portalRef} className="ui-kit pf-account-dialog" aria-describedby={undefined}>
         <div className="pf-account-heading">
           <Dialog.Title>我的用户信息</Dialog.Title>
           <Dialog.Close asChild>

@@ -1,69 +1,74 @@
-@scope (.fusion-ui) {
+@scope (.ui-kit, .fusion-ui) {
   .pf-pick-trigger {
     width: 100%; min-width: 0; justify-content: space-between; text-align: start;
-    font-weight: 400; background: var(--fusion-surface); border: 1px solid var(--fusion-border);
+    font-weight: 400; background: var(--ui-surface); border: 1px solid var(--ui-border);
   }
   .pf-pick-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pf-pick-trigger > svg { color: var(--fusion-muted); }
+  .pf-pick-trigger > svg { color: var(--ui-muted); }
   .pf-pick-trigger:disabled { cursor: default; }
+  .pf-pick-trigger:enabled:not([aria-invalid=true]):is(:hover,[aria-expanded=true]) { border-color: var(--ui-primary-line); }
+  .pf-pick-trigger[aria-expanded=true] > svg { transform: rotate(180deg); }
+  .pf-pick-trigger[aria-invalid=true] { border-color: var(--ui-red); }
+  .pf-pick-trigger[data-placeholder=true] > span { color: var(--ui-muted); }
   /* Radix mounts the menu under body, outside the trigger's container. */
   :scope.pf-pick-menu {
     z-index: 65; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px;
-    width: var(--radix-popover-trigger-width); min-width: min(180px, calc(100vw - 24px));
-    max-width: calc(100vw - 24px); max-height: min(272px, var(--radix-popover-content-available-height));
-    padding: 9px; background: var(--fusion-surface); border: 1px solid var(--fusion-border);
-    border-radius: var(--fusion-control-radius); box-shadow: var(--fusion-dialog-shadow);
+    width: var(--radix-popover-trigger-width); min-width: min(220px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px); max-height: min(300px, var(--radix-popover-content-available-height));
+    overflow: auto; overscroll-behavior: contain; padding: 9px; background: var(--ui-surface); border: 1px solid var(--ui-border);
+    border-radius: var(--ui-control-radius); box-shadow: var(--ui-dialog-shadow);
   }
   :scope.pf-pick-menu input { font-size: 13px; height: 34px; }
-  :scope.pf-pick-menu [role=listbox] { overflow: auto; overscroll-behavior: contain; }
+  :scope.pf-pick-menu [role=listbox] { display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); overflow: auto; overscroll-behavior: contain; }
   :scope.pf-pick-menu [role=option] {
     justify-content: space-between; width: 100%; min-width: 0; height: auto; min-height: 34px;
     padding: 6px 8px; text-align: start; font-weight: 400; font-size: 13px;
     white-space: normal; overflow-wrap: anywhere;
   }
-  :scope.pf-pick-menu [role=option]:is(:hover,[data-active=true]) { background: var(--fusion-canvas); }
-  :scope.pf-pick-menu [role=option][aria-selected=true] { background: var(--fusion-cream); }
-  :scope.pf-pick-menu [role=status] { padding: 5px 8px; font-size: 12px; color: var(--fusion-muted); }
+  :scope.pf-pick-menu [role=option]:hover { background: var(--ui-canvas); }
+  :scope.pf-pick-menu [role=option][data-active=true] { background: var(--ui-canvas); border-color: var(--ui-focus); }
+  :scope.pf-pick-menu [role=option] > span { display: grid; min-width: 0; }
+  :scope.pf-pick-menu [role=option][aria-selected=true] { background: var(--ui-primary-soft); color: var(--ui-primary-ink); font-weight: 600; }
+  :scope.pf-pick-menu [role=status] { padding: 5px 8px; font-size: 12px; color: var(--ui-muted); }
 
   .pf-intake {
-    min-width: 0; border: 1px solid var(--fusion-border); background: var(--fusion-surface);
-    border-radius: var(--fusion-radius); box-shadow: var(--fusion-panel-shadow);
+    min-width: 0; border: 1px solid var(--ui-border); background: var(--ui-surface);
+    border-radius: var(--ui-radius); box-shadow: var(--ui-panel-shadow);
   }
   .pf-intake .pf-page-head {
-    padding: 16px 22px; border-bottom: 1px solid var(--fusion-border); background: var(--fusion-cream);
-    border-radius: var(--fusion-radius) var(--fusion-radius) 0 0;
+    padding: 16px 22px; border-bottom: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius) var(--ui-radius) 0 0;
   }
-  .pf-intake .pf-page-head h2 { font-size: 22px; }
-  .pf-intake em { color: var(--fusion-red); font-style: normal; font-weight: 600; }
+  .pf-intake em { color: var(--ui-red); font-style: normal; font-weight: 600; }
   .pf-intake fieldset { border: 0; margin: 0; min-width: 0; padding: 0 22px 22px; }
   .pf-intake legend { padding: 18px 0 12px; font-size: 16px; font-weight: 700; }
   .pf-intake-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; align-items: start; }
   .pf-intake-field {
     display: grid; gap: 4px; min-width: 0; grid-template-columns: minmax(0, 1fr);
-    color: var(--fusion-muted); font-size: 12px; line-height: 18px; font-weight: 500;
+    color: var(--ui-muted); font-size: 12px; line-height: 18px; font-weight: 500;
   }
   .pf-intake-goal:nth-child(5) { grid-column: span 2; }
   .pf-intake-field :is(input, textarea, .pf-pick-trigger) {
     width: 100%; min-width: 0; height: 38px; padding: 6px 10px; box-shadow: none;
-    border: 1px solid var(--fusion-border); border-radius: calc(var(--fusion-control-radius) - 1px);
-    background: var(--fusion-surface); color: var(--fusion-ink); font: 400 13px/20px var(--fusion-font);
+    border: 1px solid var(--ui-border); border-radius: var(--ui-control-radius);
+    background: var(--ui-surface); color: var(--ui-ink); font: 400 13px/20px var(--ui-font);
   }
-  .pf-intake-field input[readonly] { opacity: 1; color: var(--fusion-muted); cursor: not-allowed; background: var(--fusion-canvas); }
+  .pf-intake-field input[readonly] { opacity: 1; color: var(--ui-muted); cursor: not-allowed; background: var(--ui-canvas); }
   .pf-intake-field textarea[data-slot=textarea] { min-height: 38px; height: auto; resize: vertical; }
-  .pf-intake-field [aria-invalid=true] { border-color: var(--fusion-red); }
+  .pf-intake-field :is(input, textarea, button)[aria-invalid=true] { border-color: var(--ui-red); }
   .pf-intake .pf-form-actions {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;
-    padding: 13px 22px; border-top: 1px solid var(--fusion-border); overflow-wrap: anywhere;
+    padding: 13px 22px; border-top: 1px solid var(--ui-border); overflow-wrap: anywhere;
   }
-  .pf-intake .pf-form-actions button { min-height: 36px; font-size: 13px; }
-  .pf-intake .pf-field-error { font-size: 12px; color: var(--fusion-red); }
-  .pf-intake .pf-form-success { font-size: 12px; color: var(--fusion-light-green); }
+  .pf-intake .pf-form-actions button { min-width: 88px; min-height: 36px; font-size: 13px; font-weight: 600; }
+  .pf-intake .pf-field-error { font-size: 12px; color: var(--ui-red); }
+  .pf-intake .pf-form-success { font-size: 12px; color: color-mix(in srgb, var(--ui-light-green), black 15%); }
 
-  @container fusion-page (max-width: 710px) {
+  @container ui-kit-page (max-width: 710px) {
     .pf-intake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pf-intake :is(fieldset, .pf-page-head, .pf-form-actions) { padding-inline: 14px; }
   }
-  @container fusion-page (max-width: 460px) {
+  @container ui-kit-page (max-width: 460px) {
     .pf-intake-grid { grid-template-columns: 1fr; }
     .pf-intake-goal:nth-child(5) { grid-column: auto; }
   }

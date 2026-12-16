@@ -1,106 +1,102 @@
-@scope (.fusion-ui) {
-  [data-size]:is([data-variant="red"], [data-variant="add"], [data-variant="destructive"]) {
-    border-color: var(--fusion-red);
-    border-radius: var(--fusion-control-radius);
-    background: var(--fusion-red);
-    color: #fff;
+@scope (.ui-kit, .fusion-ui) {
+  [data-slot=button]:is([data-variant="red"], [data-variant="destructive"]):hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background: color-mix(in srgb, var(--ui-red), black 12%);
   }
-  [data-size]:is([data-variant="red"], [data-variant="add"], [data-variant="destructive"]):hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
-    border-color: color-mix(in srgb, var(--fusion-red), black 12%);
-    background: color-mix(in srgb, var(--fusion-red), black 12%);
-  }
-  [data-size][title]:is([data-variant="red"], [data-variant="add"], [data-variant="destructive"]):disabled { pointer-events: auto; }
-  .pf-button-trigger { display: inline-flex; max-inline-size: 100%; vertical-align: middle; border-radius: var(--fusion-control-radius); }
+  [data-slot=button][title]:is([data-variant="red"], [data-variant="add"], [data-variant="destructive"]):disabled { pointer-events: auto; }
+  .pf-button-trigger { display: inline-flex; max-inline-size: 100%; vertical-align: middle; border-radius: var(--ui-control-radius); }
 
   .pf-workspace-header {
-    container: fusion-topbar / inline-size;
-    min-width: 0;
-    background: linear-gradient(180deg, #ffd60a, var(--fusion-yellow));
-    border-bottom: 3px solid var(--fusion-brand-ink);
-    color: var(--fusion-ink);
+    container: ui-kit-topbar / inline-size;
+    min-width: 0; background: var(--ui-surface); color: var(--ui-ink);
+    border-bottom: 1px solid var(--ui-border);
   }
   .pf-header-content {
-    display: flex; align-items: center; gap: clamp(8px, 1.55cqi, 24px);
+    display: flex; align-items: center; gap: clamp(16px, 3cqi, 44px);
     min-height: 60px; max-width: 1920px; margin-inline: auto; padding-inline: clamp(12px, 2.1cqi, 28px);
   }
   .pf-brand {
-    display: flex; align-items: center; gap: 10px; width: min(300px, 100%);
-    min-width: 0; overflow-wrap: anywhere;
+    display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 36%;
+    padding-block: 8px; overflow-wrap: anywhere;
   }
-  .pf-brand img { width: 32px; height: 32px; border-radius: 8px; }
-  .pf-brand strong { display: block; font-size: 18px; font-weight: 800; letter-spacing: .02em; line-height: 1.12; }
-  .pf-brand small {
-    display: block; margin-top: 2px; color: #42360e; font-size: 10px;
-    font-weight: 650; letter-spacing: .13em; white-space: pre-line;
+  .pf-brand img, .pf-brand > svg {
+    flex: none; width: 32px; height: 32px; border-radius: var(--ui-control-radius);
   }
-  .pf-brand small:lang(en) { letter-spacing: .02em; }
+  .pf-brand > svg { padding: 6px; background: var(--ui-primary); color: var(--ui-on-primary); }
+  .pf-brand strong { display: block; color: var(--ui-ink-strong); font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .pf-brand small { display: block; margin-top: 2px; color: var(--ui-muted); font-size: 11px; white-space: pre-line; }
   .pf-header-content nav { display: flex; flex: 1; min-width: 0; align-self: stretch; flex-wrap: wrap; }
   .pf-header-content nav button {
-    max-width: 100%; min-height: 32px; padding: 5px clamp(8px, .85cqi, 16px);
-    background: transparent; color: inherit; border: 0; border-radius: 0;
-    font-size: 13px; font-weight: 650; white-space: normal; overflow-wrap: anywhere;
+    position: relative; max-width: 100%; min-height: 38px; padding: 6px clamp(8px, 1.3cqi, 18px);
+    color: var(--ui-muted); border-radius: 0; font-size: 13px; font-weight: 550;
+    white-space: normal; overflow-wrap: anywhere;
   }
-  .pf-header-content nav button:hover { background: #ffffff45; }
-  .pf-header-content nav button[aria-current="page"] {
-    background: #fffffff0; box-shadow: inset 0 -4px var(--fusion-brand-ink); font-weight: 800;
+  .pf-header-content nav button:hover { color: var(--ui-ink); background: var(--ui-field); }
+  .pf-header-content nav button[aria-current="page"] { color: var(--ui-ink-strong); font-weight: 700; }
+  .pf-header-content nav button[aria-current="page"]::after {
+    position: absolute; content: ""; inset: auto 10% 0; height: 3px;
+    background: var(--ui-primary); border-radius: var(--ui-pill-radius);
   }
-  .pf-header-content nav button:focus-visible { outline: 2px solid var(--fusion-ink); outline-offset: -4px; }
+  .pf-header-content nav button:focus-visible { outline-offset: -4px; }
   .pf-header-end {
     margin-inline-start: auto; display: flex; align-items: center; justify-content: flex-end;
     gap: 8px; max-width: 100%; padding-block: 6px; flex-wrap: wrap;
   }
   .pf-header-end .pf-account {
     display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
-    min-width: 0; max-width: min(14rem, 100%); height: auto; padding: 4px 7px;
-    border: 0; border-radius: 7px; background: transparent; color: inherit;
+    min-width: 0; max-width: min(14rem, 100%); height: auto; padding: 4px 6px;
+    border: 0; border-radius: var(--ui-control-radius); background: transparent; color: inherit;
     text-align: start; white-space: normal; line-height: 1.35; overflow-wrap: anywhere;
   }
-  .pf-header-end .pf-account:hover { background: #ffffff52; box-shadow: 0 2px 6px #1b1b1b14; }
+  .pf-header-end .pf-account:is(:hover,[aria-expanded=true]) { background: var(--ui-field-line); }
   .pf-account-avatar {
     display: grid; place-items: center; flex: none;
-    width: 32px; height: 32px; border-radius: 50%; background: #594b18; color: white;
+    width: 32px; height: 32px; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary-ink);
     font-size: 14px; font-weight: 700; line-height: 1;
   }
   .pf-account-copy { display: grid; min-width: 0; }
-  .pf-account-copy strong { font-size: 13px; }
-  .pf-account-copy small { font-size: 11px; }
-  @container fusion-topbar (max-width: 1050px) {
-    .pf-header-content { flex-wrap: wrap; gap: 0 12px; padding-top: 6px; }
-    .pf-header-content nav { order: 1; flex-basis: 100%; margin-top: 4px; }
+  .pf-account-copy strong { font-size: 13px; font-weight: 600; }
+  .pf-account-copy small { font-size: 11px; color: var(--ui-muted); }
+  @container ui-kit-topbar (max-width: 820px) {
+    .pf-header-content { flex-wrap: wrap; gap: 0 12px; padding-top: 4px; }
+    .pf-brand { max-width: 100%; }
+    .pf-header-content nav { order: 1; flex-basis: 100%; }
   }
-  @container fusion-topbar (max-width: 600px) {
-    .pf-brand { width: auto; }
+  @container ui-kit-topbar (max-width: 580px) {
     .pf-brand small, .pf-account-copy small { display: none; }
+    .pf-header-content nav button { flex-grow: 1; }
   }
-  @container fusion-topbar (max-width: 380px) {
+  @container ui-kit-topbar (max-width: 400px) {
     .pf-account-copy { display: none; }
-    .pf-header-content nav button { font-size: 12px; padding-inline: 6px; }
+    .pf-header-content nav button { font-size: 12px; padding-inline: 4px; }
   }
 }
 
-/* The portal surfaces are scoped roots, outside the workspace DOM. */
-.fusion-ui.pf-button-tooltip {
+.ui-kit.pf-button-tooltip {
   z-index: 80; width: fit-content; max-width: min(20rem, calc(100vw - 16px)); padding: 6px 12px;
-  border-radius: 6px; color: var(--fusion-surface); background: var(--fusion-ink);
-  font-size: 12px; overflow-wrap: anywhere; fill: var(--fusion-ink);
+  border-radius: var(--ui-radius-md); color: var(--ui-surface); background: var(--ui-ink);
+  font-size: 12px; overflow-wrap: anywhere; fill: var(--ui-ink);
 }
-.fusion-ui.pf-account-overlay { position: fixed; inset: 0; z-index: 60; background: rgb(24 24 24 / 50%); }
-.fusion-ui.pf-account-dialog {
-  container: fusion-account / inline-size;
+.ui-kit:is(.pf-account-overlay, .pf-gallery-overlay) { position: fixed; inset: 0; z-index: 60; background: rgb(19 26 40 / 36%); }
+.ui-kit.pf-account-dialog {
+  container: ui-kit-account / inline-size;
   position: fixed; z-index: 61; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
-  width: min(42rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px;
-  border-radius: var(--fusion-radius); background: var(--fusion-surface); box-shadow: var(--fusion-dialog-shadow);
+  width: min(36rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(16px, 4vw, 24px);
+  border-radius: var(--ui-radius); background: var(--ui-surface); box-shadow: var(--ui-dialog-shadow);
 }
-@scope (.fusion-ui.pf-account-dialog) {
+@scope (.ui-kit.pf-account-dialog) {
   .pf-account-heading {
     display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 18px; border-bottom: 1px solid var(--fusion-border);
+    padding-bottom: 14px; border-bottom: 1px solid var(--ui-border);
   }
-  .pf-account-heading h2 { font-size: 22px; font-weight: 700; }
-  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin: 24px 0 0; }
-  dt { margin-bottom: 5px; color: var(--fusion-muted); }
-  dd { margin: 0; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
-  @container fusion-account (max-width: 430px) {
+  .pf-account-heading h2 { font-size: 18px; font-weight: 700; }
+  .pf-account-heading h2::before {
+    display: inline-block; content: ""; margin-inline-end: 10px; vertical-align: -.08em;
+    width: 4px; height: .95em; border-radius: var(--ui-control-radius); background: var(--ui-primary);
+  }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 18px 0 0; }
+  dt { margin-bottom: 4px; color: var(--ui-muted); }
+  dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  @container ui-kit-account (max-width: 430px) {
     dl { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   }
 }

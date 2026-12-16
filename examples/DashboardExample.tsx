@@ -1,21 +1,36 @@
-import { DashboardTemplate, type PortfolioProject, type ReviewItem } from "@project-fusion/ui";
-import "@project-fusion/ui/styles.css";
+import { useState } from "react";
+import { DashboardTemplate, type PortfolioProject, type ReviewItem } from "@project-ui/react";
+import "@project-ui/react/styles.css";
 
-const projects: PortfolioProject[] = [{
-  id: "pilot", name: "渠道试点", type: "Compass", owner: "渠道小组",
-  campaign: { id: "channels", label: "渠道协同" },
+const project: PortfolioProject = {
+  id: "contrast", name: "深色主题", type: "设计协作", owner: "沈帆",
+  campaign: { id: "system", label: "界面规范" }, isStrategy: true,
   status: { code: "Delayed" },
-  gates: [{ id: "g1", name: "D1", status: { code: "Delayed" },
-    planEnd: "2026-12-12", delayedSince: "2026-12-12" }],
-}];
-const items: ReviewItem[] = [{
-  id: "r1", kind: "Risk", title: "交付时间待确认", status: "At Risk",
-  projectId: "pilot", gateId: "g1", project: "渠道试点", gate: "D1",
-  escalateToLLT: true, date: "2026-12-08", viewed: false,
-}];
+  gates: [{ id: "colors", name: "对比度检查", owner: "余禾", status: { code: "Delayed" },
+    planEnd: "2026-12-15", delayedSince: "2026-12-15" }],
+};
+const risk: ReviewItem = {
+  id: "light", kind: "Risk", title: "弱光下提示不清晰", status: "At Risk",
+  projectId: project.id, gateId: "colors", project: project.name, gate: "对比度检查",
+  date: "2026-12-15", escalated: true, viewed: false, note: "错误提示与普通说明难以区分。",
+};
 
 export default function DashboardExample() {
-  return <div className="fusion-ui">
-    <DashboardTemplate projects={projects} items={items} today="2026-12-16" />
+  const [current, setCurrent] = useState(project);
+  const [item, setItem] = useState(risk);
+  const [detail, setDetail] = useState("");
+  return <div className="ui-kit">
+    <DashboardTemplate title="设计进度" projects={[current]} items={[item]}
+      campaignTypes={{ system: "设计协作" }} today="2026-12-16"
+      onOpenProject={row => setDetail(row.name + " · " + row.owner)}
+      onOpenGate={(row, gate) => {
+        setDetail([row.name, gate.name, gate.planEnd].filter(Boolean).join(" · "));
+        setCurrent({ ...row, gates: row.gates.map(g => g.id === gate.id ? { ...g, viewed: true } : g) });
+      }}
+      onOpenItem={row => {
+        setDetail([row.title, row.note].filter(Boolean).join(" · "));
+        setItem({ ...row, viewed: true });
+      }} />
+    {detail && <p role="status">{detail}</p>}
   </div>;
 }
