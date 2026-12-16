@@ -1,0 +1,4 @@
+{
+  "rules": {"metric": "items"},
+  "evidence": {"rules.metric": "示例二次反馈 · 首页改看未结事项条数，同一家店的两条要分别计数，周会内容和权限不变"}
+}

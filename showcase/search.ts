@@ -1,6 +1,8 @@
 import { componentIds, isTemplate, pageIds, pages, templateInfo, type PageId } from "./catalog";
 
 const keywords: Partial<Record<PageId, string>> = {
+  skills: "$project-demo project demo Codex 技能 访谈 业务逻辑 项目管理 需求 澄清 提示词 快速原型 门店 开业 离线 演示 迭代 Skill",
+  components: "UI 组件库",
   button: "操作 提交 重置", input: "搜索 邮箱", textarea: "文本域 字数", card: "容器",
   picker: "下拉 单选 多选 select", people: "用户 成员 负责人", cascader: "多级 联动 树状 目录",
   datetime: "日历 时分 时间段 范围 日期范围", transfer: "左右 选择 列配置", rate: "星级 打分 半星",

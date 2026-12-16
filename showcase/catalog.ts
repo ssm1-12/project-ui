@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, CalendarClock, GalleryHorizontal, Bell, CircleAlert, CircleDashed, Files, FileSpreadsheet, Inbox, ListOrdered, PanelTopDashed, PanelsTopLeft, ListCollapse, Network, Star,
+  Workflow, ArrowLeftRight, CalendarClock, GalleryHorizontal, Bell, CircleAlert, CircleDashed, Files, FileSpreadsheet, Inbox, ListOrdered, PanelTopDashed, PanelsTopLeft, ListCollapse, Network, Star,
   AppWindow, BookOpen, ChartPie, ChartNoAxesColumn, Columns3, ContactRound, CreditCard,
   FilePlus2, GalleryVerticalEnd, LayoutDashboard, LayoutGrid, ListFilter, ListTodo,
   MenuSquare, MousePointerClick, PanelTop, Palette, SearchCheck, SquareStack,
@@ -91,6 +91,7 @@ export const exampleIds = ["report", ...templateIds] as const;
 
 const base = {
   report: { label: "报表配置", icon: FileSpreadsheet, en: "Report Builder", group: "页面示例", summary: "按目录和时间筛选资料，选择要显示的字段，再预览和下载 CSV。示例数据仅在浏览器中处理。" },
+  skills: { label: "项目管理快速原型", icon: Workflow, en: "Skills", group: "Skills", summary: "根据业务材料生成项目管理 Demo，下载 Skill，按反馈调整原型。" },
   overview: { label: "总览", icon: LayoutGrid, en: "Overview", group: "开始" },
   foundations: { label: "样式基础", icon: Palette, en: "Foundations", group: "开始" },
   components: { label: "全部组件", icon: MenuSquare, en: "Components", group: "组件" },
@@ -101,7 +102,7 @@ export type PageId = keyof typeof base | ComponentId | TemplateId | Category;
 export function isComponent(id: PageId): id is ComponentId { return Object.hasOwn(components, id); }
 export function isCategory(id: PageId): id is Category { return Object.hasOwn(categories, id); }
 export function isTemplate(id: PageId): id is TemplateId { return Object.hasOwn(templateInfo, id); }
-export const pageIds: PageId[] = ["overview", "foundations", "components", ...categoryIds, ...componentIds, ...exampleIds, "guide"];
+export const pageIds: PageId[] = ["overview", "skills", "foundations", "components", ...categoryIds, ...componentIds, ...exampleIds, "guide"];
 export const isPage = (value: string): value is PageId => pageIds.some(id => id === value);
 
 export function pageInfo(id: PageId) {

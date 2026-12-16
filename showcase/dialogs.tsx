@@ -15,8 +15,14 @@ export function Modal({ title, children, close }: { title: string; children: Rea
           (event.target as Element).closest('[role="dialog"]') === event.currentTarget) close();
       }}
       onOpenAutoFocus={(event) => {
-        const input = content.current?.querySelector<HTMLInputElement>(".lab-search-field input");
-        if (input) { event.preventDefault(); input.focus(); }
+        const target = content.current?.querySelector<HTMLElement>(
+          '.lab-search-field input, .lab-navigation a[aria-current="page"]'
+        );
+        if (target) {
+          event.preventDefault();
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ block: "nearest" });
+        }
       }}
       onCloseAutoFocus={(event) => {
         const trigger = origin.current;
@@ -42,8 +48,8 @@ export function SearchBody({ go }: { go: (page: PageId) => void }) {
   }, [active, query]);
   return <>
     <label className="lab-search-field"><Search size={18} />
-      <input autoFocus aria-label="搜索组件和示例" role="combobox" aria-expanded="true" aria-controls={list}
-        aria-activedescendant={active} autoComplete="off" value={query} placeholder="搜索中英文名称或用途，如「多选」"
+      <input autoFocus aria-label="搜索团队资源" role="combobox" aria-expanded="true" aria-controls={list}
+        aria-activedescendant={active} autoComplete="off" value={query} placeholder="搜索组件、页面或 Skill"
         onChange={e => { setQuery(e.target.value); select(0); }}
         onKeyDown={e => {
           if (e.nativeEvent.isComposing || !entries.length) return;
@@ -59,11 +65,11 @@ export function SearchBody({ go }: { go: (page: PageId) => void }) {
         const { icon: Icon, label, group } = pages[id];
         return <button key={id} id={list + i} role="option" tabIndex={-1} data-active={i === index}
           aria-selected={i === index} onPointerMove={() => select(i)} onClick={() => go(id)}>
-          <Icon size={16} /><strong>{isComponent(id) && <span lang="en">{pages[id].en} </span>}{label}</strong><small>{group}</small><ArrowUpRight size={14} />
+          <Icon size={16} /><strong>{(isComponent(id) || id === "skills") && <span lang="en">{pages[id].en} </span>}{label}</strong><small>{group}</small><ArrowUpRight size={14} />
         </button>;
       })}
     </div>
-    {!entries.length && <p className="lab-empty" role="status">没有匹配的组件或页面。</p>}
+    {!entries.length && <p className="lab-empty" role="status">没有匹配的组件、示例或 Skill。</p>}
   </>;
 }
 

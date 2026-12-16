@@ -5,7 +5,9 @@ import { Alert, Button, Empty, Progress, Skeleton, StatusTag, Steps, Input } fro
 import type { Theme } from "./theme";
 import { advancedArt } from "./AdvancedArt";
 import { searchPages } from "./search";
-import { Artwork } from "./Artwork";
+import { Artwork, SkillArtwork } from "./Artwork";
+import { skillFiles } from "./skillFiles";
+import { themes } from "./theme";
 import { Reference } from "./Reference";
 import { Preview, Title, UsedIn, Workspace } from "./TemplatePage";
 import {
@@ -95,18 +97,33 @@ export function Overview() {
   const [category, setCategory] = useState<Category | "featured">("featured");
   const selection = category === "featured" ? featured : componentIds.filter(key => components[key].group === category);
   return <>
-    <section className="lab-hero">
-      <div className="lab-hero-copy">
-        <div className="lab-hero-stack"><span />React 19<i />TypeScript</div>
-        <h1>UI 组件库<small>v{version}</small></h1>
-        <p>{componentIds.length} 个组件、{templateIds.length + 1} 个页面示例，支持主题定制。</p>
-        <div className="lab-hero-actions">
-          <a className="lab-primary" href="#components">浏览组件<ArrowRight size={16} /></a>
-          <a className="lab-secondary" href="#guide">快速接入<ArrowUpRight size={15} /></a>
+    <h1 className="lab-sr">团队资源库</h1>
+    <div className="lab-resources">
+      <section className="lab-resource kit-entry">
+        <div className="lab-resource-copy">
+          <div className="lab-resource-key"><i />Components <small>v{version}</small></div>
+          <h2>UI 组件库</h2>
+          <p>{componentIds.length} 个 React 组件，{templateIds.length + 1} 个页面示例，<br/>{Object.keys(themes).length} 套主题可切换。</p>
+          <div className="lab-resource-actions">
+            <a className="lab-primary" href="#components">浏览组件<ArrowRight size={15}/></a>
+            <a href="#guide">接入指南<ArrowUpRight size={14}/></a>
+          </div>
         </div>
-      </div>
-      <Artwork />
-    </section>
+        <Artwork />
+      </section>
+      <section className="lab-resource skill-entry">
+        <div className="lab-resource-copy">
+          <div className="lab-resource-key"><i />Skills <small>$project-demo</small></div>
+          <h2>项目管理快速原型</h2>
+          <p>从跟踪表或业务描述生成 Demo，<br/>保留上版数据，按反馈改版。</p>
+          <div className="lab-resource-actions">
+            <a className="lab-primary" href="#skills">使用 Skill<ArrowRight size={15}/></a>
+            <a href={skillFiles.v1} target="_blank" rel="noopener noreferrer">体验 Demo<ArrowUpRight size={14}/></a>
+          </div>
+        </div>
+        <SkillArtwork />
+      </section>
+    </div>
     <section className="lab-section">
       <div className="lab-section-heading"><h2>组件一览</h2>
         <a href="#components">全部 {componentIds.length} 个组件 <ArrowRight size={15} /></a>

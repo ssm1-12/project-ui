@@ -1,6 +1,6 @@
 /** The same four modules as the navigation mark, drawn on an isometric grid. */
 export function Artwork() {
-  return <svg className="lab-art" viewBox="0 0 470 238" fill="none" aria-hidden="true">
+  return <svg className="lab-art" viewBox="75 0 330 238" fill="none" aria-hidden="true">
     <defs>
       <pattern id="iso" width="56" height="28" patternUnits="userSpaceOnUse">
         <path d="M0 0 56 28M0 28 56 0" stroke="currentColor" strokeOpacity=".12" strokeWidth=".8" />
@@ -58,6 +58,57 @@ export function Artwork() {
       <rect x="-10" y="1.5" width="8.5" height="8.5" rx="2.2" />
       <rect x="1.5" y="1.5" width="8.5" height="8.5" rx="2.2" />
       <rect fill="var(--lab-secondary)" x="2" y="-11.5" width="8.5" height="8.5" rx="2.2" transform="rotate(13 6 -7)"/>
+    </g>
+  </svg>;
+}
+
+/** A project brief and its runnable preview, drawn at the same angle as the kit. */
+export function SkillArtwork() {
+  return <svg className="lab-art" viewBox="0 0 330 238" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="sheet-edge" x1="0" x2="1">
+        <stop stopColor="#c6cbd0"/><stop offset=".46" stopColor="#f0f2f6"/><stop offset="1" stopColor="#aeb6c4"/>
+      </linearGradient>
+      <linearGradient id="s-paper" x1="0" y1="0" x2=".8" y2=".9">
+        <stop stopColor="white"/><stop offset="1" stopColor="#e4e9ed"/>
+      </linearGradient>
+      <filter id="paper-shadow" x="-50%" y="-80%" width="200%" height="270%">
+        <feDropShadow dx="0" dy="12" stdDeviation="7" floodColor="#000" floodOpacity=".28"/>
+      </filter>
+      <path id="sheet" d="M46 113q-8-5 0-10l133-68q8-4 16 0l88 45q8 5 0 10l-133 68q-8 4-16 0Z"/>
+      <path id="sheet-side" d="M42 108v8q0 3 4 5l88 45q8 4 16 0l133-68q4-2 4-5v-8l-145 72Z"/>
+    </defs>
+    <g stroke="#fff" strokeOpacity=".14" strokeDasharray="4 5">
+      <path d="M5 93 267 227M0 144 260 12M57 220 330 81M93 13l237 121M38 189 326 42"/>
+    </g>
+    <g stroke="#fff" opacity=".46">
+      <path d="M77 43h10m-5-5v10m199 136h10m-5-5v10M15 165h8m-4-4v8"/>
+    </g>
+    <g transform="translate(0 39)" filter="url(#paper-shadow)">
+      <use href="#sheet-side" fill="var(--art-edge)" />
+      <use href="#sheet" fill="var(--lab-accent)" stroke="#ffffff85" />
+    </g>
+    <g transform="translate(0 22)" filter="url(#paper-shadow)">
+      <use href="#sheet-side" fill="#697384"/>
+      <use href="#sheet" fill="#aab1bb" stroke="#c8cbd0"/>
+    </g>
+    <g filter="url(#paper-shadow)">
+      <use href="#sheet-side" fill="url(#sheet-edge)"/>
+      <use href="#sheet" fill="url(#s-paper)" stroke="white" strokeWidth="1.5"/>
+      <g transform="matrix(1 .51 -1 .51 187 39)">
+        <path d="M13 16h44" stroke="#2a3038" strokeWidth="10" strokeLinecap="round"/>
+        <path d="M12 31h72M12 115h43" stroke="#cbd0d9" strokeWidth="5" strokeLinecap="round"/>
+        {[47, 70, 93].map((y, i) => <g key={y} transform={"translate(8 "+ y + ")"}>
+          <rect width="15" height="15" rx="4" fill={i === 2 ? "#d3d9e0" : "var(--lab-accent)"}/>
+          {i < 2 && <path d="m4 7 2.5 3 5-6" stroke="var(--lab-on-accent)" strokeLinecap="round" strokeWidth="2.5" />}
+          <rect x="22" y="4" width={i === 1 ? 38 : 50} height="6" rx="3" fill="#9aa5b2"/>
+        </g>)}
+      </g>
+    </g>
+    <g transform="translate(233 119) rotate(-12)" filter="url(#paper-shadow)">
+      <rect x="-34" y="-34" width="68" height="68" rx="18" fill="var(--art-edge)" transform="translate(-3 6)"/>
+      <rect x="-34" y="-34" width="68" height="68" rx="18" fill="var(--lab-accent)" stroke="#ffffff80"/>
+      <path d="M-8-14q-5-3-5 3v22q0 6 5 3L12 3q6-3 0-6Z" fill="var(--lab-on-accent)"/>
     </g>
   </svg>;
 }

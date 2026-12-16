@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目管理快速原型"
+  short_description: "先读跟踪表和纪要，只追问关键分歧，再生成可操作、可局部迭代的项目管理原型"
+  default_prompt: "请用 $project-demo 从已有业务材料开始，只追问影响演示的缺口，帮我做一版可以现场验证并继续迭代的项目管理原型。"

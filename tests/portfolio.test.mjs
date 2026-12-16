@@ -403,3 +403,44 @@ test("Catalog search resolves bilingual labels, normalized keywords and all comp
     assert.match(render(LiveDemo, { file: name + "Example.tsx" }), /class="ui-kit"/);
   }
 });
+
+test("Skills have their own entry, discoverable downloads and two project demos", async () => {
+  const catalog = await vite.ssrLoadModule("/showcase/catalog.ts");
+  const { searchPages } = await vite.ssrLoadModule("/showcase/search.ts");
+  const { Skills } = await vite.ssrLoadModule("/showcase/Skills.tsx");
+  const { Overview } = await vite.ssrLoadModule("/showcase/Overview.tsx");
+  const { skillFiles } = await vite.ssrLoadModule("/showcase/skillFiles.ts");
+  assert.ok(catalog.isPage("skills"));
+  assert.ok(!catalog.isComponent("skills") && !catalog.isTemplate("skills"));
+  for (const term of ["$project-demo", "Skills", "快速原型", "门店", "业务逻辑"]) {
+    assert.equal(searchPages(term)[0], "skills");
+    assert.ok(!searchPages(term, "components").includes("skills"));
+  }
+  assert.equal(searchPages("UI 组件库")[0], "components");
+  const home = render(Overview, {});
+  const page = render(Skills, {});
+  assert.match(home, /href="#components"/);
+  assert.match(home, /href="#skills"/);
+  for (const url of Object.values(skillFiles)) assert.ok(page.includes('href="' + url + '"'));
+  assert.match(page, /download="project-demo.zip"/);
+  assert.match(page, /2<small>家/);
+  assert.match(page, /3<small>条/);
+  assert.doesNotMatch(copy(home + page), /Knowledge|知识库|业务问题卡|项目复盘|Databricks/i);
+});
+
+test("Navigation starts collapsed on overview and reveals only the requested module on deep links", async () => {
+  const { Navigation } = await vite.ssrLoadModule("/showcase/Navigation.tsx");
+  const overview = render(Navigation, { page: "overview" });
+  assert.equal(overview.match(/class="lab-module-trigger"/g).length, 3);
+  assert.equal(overview.match(/aria-expanded="false"/g).length, 3);
+  assert.doesNotMatch(overview, /href="#(?:components|guide|intake|skills)"/);
+  for (const page of ["components", "guide", "button", "cascader", "intake", "skills"]) {
+    const nav = render(Navigation, { page });
+    assert.equal(nav.match(/data-expanded="true"/g).length, 1);
+    assert.ok(nav.includes('href="#' + page + '" aria-current="page"'), page);
+    if (page === "button") {
+      assert.match(nav, /href="#input"/);
+      assert.doesNotMatch(nav, /href="#(?:people|skills|report)"/);
+    }
+  }
+});

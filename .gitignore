@@ -4,3 +4,6 @@ site/
 *.tgz
 .proofs/
 .DS_Store
+/public/project-demo/
+__pycache__/
+/outputs/

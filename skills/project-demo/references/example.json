@@ -1,0 +1,48 @@
+{
+  "title": "门店开业计划",
+  "goal": "区域负责人在周会上找到有未结事项的门店，和店长核对谁来处理，再确认能否开业。",
+  "asOf": "2026-12-16",
+  "terms": {"project": "门店", "stage": "阶段", "item": "事项", "group": "区域", "review": "开业周会"},
+  "roles": [
+    {"name": "区域负责人", "can": ["create", "update", "add", "close"]},
+    {"name": "店长", "can": ["update", "add", "close"]},
+    {"name": "巡店观察员", "can": []}
+  ],
+  "stages": ["场地交接", "设备调试", "开业验收"],
+  "kinds": ["整改", "协助"],
+  "fields": ["门店类型"],
+  "rules": {"overdue": "after", "metric": "projects", "review": "open", "finish": "block"},
+  "evidence": {
+    "goal": "示例访谈 · 区域周会要先确定哪些店需要协调",
+    "stages": "示例开业清单 · 一个门店可以同时推进多个阶段",
+    "roles": "示例访谈 · 区域新增门店，店长更新进展，巡店只读",
+    "rules.metric": "示例访谈 · 同一家店有两条未结事项，首页仍算一家",
+    "rules.review": "示例访谈 · 周会逐条看未结事项，包括本周以后到期的事项",
+    "rules.finish": "示例访谈 · 该阶段有未结事项时不能完成"
+  },
+  "assumptions": ["店长在本次演示中可更新所有示例门店。"],
+  "questions": ["正式使用时，临时支援其他区域的店长可以改哪些门店？"],
+  "projects": [
+    {"id":"S01","name":"青禾路店","group":"东区","owner":"陈晨","fields":{"门店类型":"社区店"},
+     "stages":[
+       {"name":"场地交接","owner":"陈晨","status":"已完成","due":"2026-12-09","progress":"钥匙和设备清单已签收。"},
+       {"name":"设备调试","owner":"林夏","status":"进行中","due":"2026-12-15","progress":"收银台联网完成，等待打印和扫码联调。"},
+       {"name":"开业验收","owner":"陈晨","status":"待开始","due":"2026-12-20","progress":""}],
+     "items":[
+       {"stage":"设备调试","kind":"整改","title":"校准小票打印机","owner":"林夏","due":"2026-12-15","closed":false},
+       {"stage":"设备调试","kind":"协助","title":"协调扫码设备联调","owner":"周宁","due":"2026-12-18","closed":false},
+       {"stage":"场地交接","kind":"整改","title":"补齐设备交接单","owner":"陈晨","due":"2026-12-09","closed":true}]},
+    {"id":"S02","name":"湖滨店","group":"南区","owner":"周宁","fields":{"门店类型":"商场店"},
+     "stages":[
+       {"name":"场地交接","owner":"周宁","status":"已完成","due":"2026-12-10","progress":"交接完成。"},
+       {"name":"设备调试","owner":"林夏","status":"已完成","due":"2026-12-14","progress":"两轮测试均通过。"},
+       {"name":"开业验收","owner":"周宁","status":"进行中","due":"2026-12-16","progress":"今天完成门店动线复核。"}],
+     "items":[{"stage":"开业验收","kind":"整改","title":"更新入口指示牌","owner":"周宁","due":"2026-12-16","closed":false}]},
+    {"id":"S03","name":"银杏里店","group":"东区","owner":"叶安","fields":{"门店类型":"社区店"},
+     "stages":[
+       {"name":"场地交接","owner":"叶安","status":"已完成","due":"2026-12-06","progress":"场地已接收。"},
+       {"name":"设备调试","owner":"林夏","status":"已完成","due":"2026-12-08","progress":"测试通过。"},
+       {"name":"开业验收","owner":"叶安","status":"已完成","due":"2026-12-11","progress":"已开业。"}],
+     "items":[]}
+  ]
+}

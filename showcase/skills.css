@@ -1,0 +1,100 @@
+.lab-skill {
+  --skill-pad: clamp(20px, 2.45cqi, 36px);
+  --skill-border: 1px solid var(--lab-line);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.lab-skill .lab-page-heading, .lab-skill-row, .lab-skill-version > div, .lab-skill-version footer, .lab-skill-sync {
+  display: flex; align-items: center; gap: 10px;
+}
+.lab-skill .lab-page-heading, .lab-skill-row { justify-content: space-between; flex-wrap: wrap; }
+.lab-skill .lab-page-heading { gap: 16px; }
+.lab-skill .lab-page-heading > div { flex: 1 1 450px; }
+.lab-skill .lab-page-heading h1 { align-items: center; gap: 8px 15px; }
+.lab-skill .lab-page-heading h1 code {
+  background: var(--lab-tint); color: var(--lab-accent-ink); font: 600 14px/1.75 var(--lab-mono);
+  padding: 2px 9px; letter-spacing: -.01em; border-radius: 7px;
+}
+.lab-skill h2 { margin: 0; font-size: 19px; line-height: 1.4; font-weight: 680; letter-spacing: -.015em; }
+.lab-skill p { margin: 6px 0 0; color: var(--lab-quiet); }
+.lab-skill .lab-primary { display: inline-flex; align-items: center; justify-content: center; }
+.lab-skill button:disabled { opacity: .55; }
+.lab-skill button:disabled:hover { background: transparent; }
+.lab-skill .lab-primary:disabled { background: var(--lab-soft); color: var(--lab-quiet); }
+.lab-skill .lab-tool { font-size: 12px; }
+.lab-skill-compare, .lab-skill-start {
+  display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+}
+.lab-skill-compare, .lab-skill-editor { border: var(--skill-border); border-radius: 15px; }
+.lab-skill-inputs, .lab-skill-outcomes, .lab-skill-editor { padding: var(--skill-pad); }
+.lab-skill-inputs > p { font-size: 13px; }
+.lab-skill-tasks { margin-top: 19px; }
+.lab-skill-tasks label {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 11px;
+  min-height: 48px; cursor: pointer; border-top: var(--skill-border); padding-block: 8px;
+}
+.lab-skill-tasks label:hover { background: var(--lab-soft); }
+.lab-skill-tasks input { margin: 0; width: 16px; height: 16px; accent-color: var(--lab-accent); cursor: pointer; }
+.lab-skill-tasks small { font-size: 12px; color: var(--lab-quiet); }
+.lab-skill-tasks input:checked + span { color: var(--lab-quiet); text-decoration: line-through; }
+.lab-skill-outcomes {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px;
+  background: radial-gradient(circle, #393f5017 1px, transparent 1px) 0 0/15px 15px,
+    linear-gradient(128deg, #f8f9fb, var(--lab-tint));
+  border-left: var(--skill-border); border-radius: 0 14px 14px 0;
+}
+.lab-skill-version {
+  display: grid; gap: 7px; align-content: center; background: white; border: var(--skill-border); border-radius: 12px;
+  padding: clamp(14px, 1.65cqi, 24px); box-shadow: 0 5px 12px #13192a08, 0 1px 3px #13192a06;
+  transition: transform .15s, border-color .15s;
+}
+.lab-skill-version:hover { transform: translateY(-2px); border-color: var(--lab-accent); }
+.lab-skill-version > div { justify-content: space-between; margin-bottom: 4px; }
+.lab-skill-version svg { flex: none; }
+.lab-skill-version b { font: 650 12px/1.75 var(--lab-mono); padding: 1px 7px; border-radius: 6px; background: var(--lab-accent); color: var(--lab-on-accent); }
+.lab-skill-version:nth-child(2) b { background: var(--lab-secondary); color: white; }
+.lab-skill-version > span { font-size: 13px; color: var(--lab-quiet); }
+.lab-skill-version strong { font-size: clamp(32px, 3.5cqi, 44px); line-height: 1.08; font-weight: 670; font-variant-numeric: tabular-nums; }
+.lab-skill-version small { font-size: 14px; color: var(--lab-quiet); margin-left: 6px; font-weight: 460; }
+.lab-skill-version footer { border-top: var(--skill-border); margin-top: 7px; padding-top: 10px; font-size: 13px; justify-content: space-between; font-weight: 560; }
+.lab-skill-version:hover footer svg { color: var(--lab-secondary); }
+.lab-skill-sync { grid-column: 1/-1; font-size: 13px; justify-content: center; color: #464c57; }
+.lab-skill-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lab-skill .lab-skill-footnote { font-size: 12px; margin-top: 12px; line-height: 1.8; }
+.lab-skill-start { margin-top: clamp(24px, 2.8cqi, 42px); gap: var(--skill-pad); }
+.lab-skill-install { align-self: center; }
+.lab-skill-install ol { list-style: none; counter-reset: stage; padding: 0; margin: 18px 0; }
+.lab-skill-install li { counter-increment: stage; position: relative; padding-left: 37px; }
+.lab-skill-install li + li { margin-top: 17px; }
+.lab-skill-install li::before {
+  content: counter(stage); position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--lab-tint);
+  width: 25px; height: 25px; font: 650 13px var(--lab-mono); color: var(--lab-accent-ink); display: grid; place-items: center;
+}
+.lab-skill-install li p { font-size: 13px; margin: 2px 0 0; line-height: 1.8; }
+.lab-skill-install code { overflow-wrap: anywhere; font: 12px/1.7 var(--lab-mono); color: var(--lab-ink); }
+.lab-skill-path { display: inline-block; margin-top: 5px; padding: 4px 8px; border-radius: 5px; background: var(--lab-soft); user-select: all; }
+.lab-skill-editor { display: flex; flex-direction: column; gap: 15px; }
+.lab-skill-editor .lab-preview-switch { align-self: flex-start; flex-wrap: wrap; }
+.lab-skill-editor textarea {
+  background: #fcfcfd; padding: 13px; border: var(--skill-border); border-radius: 9px;
+  color: var(--lab-ink); font-size: 14px; line-height: 1.82; resize: vertical; width: 100%; min-height: 122px; flex-grow: 1;
+}
+.lab-skill-editor .lab-skill-row span { font-size: 12px; color: var(--lab-quiet); }
+@container content (max-width: 798px) {
+  .lab-skill-compare, .lab-skill-start { grid-template-columns: minmax(0,1fr); }
+  .lab-skill-outcomes { border-left: 0; border-top: var(--skill-border); border-radius: 0 0 14px 14px; }
+  .lab-skill-install { padding: 0 2px; }
+  .lab-skill-editor textarea { min-height: 145px; }
+}
+@container content (max-width: 450px) {
+  .lab-skill { --skill-pad: 15px; }
+  .lab-skill h2 { font-size: 17px; }
+  .lab-skill-outcomes { gap: 9px; }
+  .lab-skill-tasks label { font-size: 13px; gap: 8px; }
+  .lab-skill-tasks small { font-size: 11px; }
+  .lab-skill-version { padding: 10px; gap: 5px; }
+  .lab-skill-version > span, .lab-skill-version footer { font-size: 12px; }
+  .lab-skill-version footer { gap: 3px; }
+  .lab-skill-editor .lab-preview-switch button { padding: 7px 8px; font-size: 12px; }
+  .lab-skill-editor textarea { min-height: 188px; }
+}
