@@ -5,7 +5,7 @@ import {
   CadenceTemplate, DashboardTemplate, GateStatus, IntakeTemplate, ItemStatus, LedgerTemplate, WorkspaceHeader,
   type Gate, type PortfolioProject, type ProjectDraft, type ReviewItem,
 } from "../src";
-import { campaigns, projects, reviewItems } from "./samples";
+import { campaigns, campaignTypes, projects as portfolio, reviewItems, today } from "./samples";
 import { pages, workspaceNav, type TemplateId } from "./catalog";
 import { Modal } from "./dialogs";
 
@@ -15,20 +15,30 @@ type Detail =
   | { kind: "item"; item: ReviewItem };
 
 export function Demo({ id, miniature = false, navigate }: { id: TemplateId; miniature?: boolean; navigate?: (id: TemplateId) => void }) {
+  const [projects, setProjects] = useState(portfolio);
   const [items, setItems] = useState(reviewItems);
   const [detail, setDetail] = useState<Detail>();
   const [submission, setSubmission] = useState<ProjectDraft>();
   function openItem(item: ReviewItem) {
     setDetail({ kind: "item", item });
-    setItems((rows) => rows.map((row) => row.id === item.id ? { ...row, viewed: true } : row));
+    setItems((rows) => rows.map((row) => row.id === item.id && row.gateId === item.gateId && row.projectId === item.projectId ? { ...row, viewed: true } : row));
   }
-  const headerMark = <img src={import.meta.env.BASE_URL + "fusion-mark.svg"} alt="" />;
+  function openGate(project: PortfolioProject, gate: Gate) {
+    setDetail({ kind: "gate", project, gate });
+    if (id !== "dashboard") return;
+    const mark = (current: Gate): Gate => current.id === gate.id
+      ? { ...current, viewed: true } : { ...current, children: current.children?.map(mark) };
+    setProjects(rows => rows.map(row => row.id === project.id ? { ...row, gates: row.gates.map(mark) } : row));
+  }
+  const board = { projects, items, today, onOpenItem: openItem, onOpenGate: openGate };
   return <div className="fusion-ui lab-demo">
-    <WorkspaceHeader title="Fusion Tracker" subtitle="战略项目管理" mark={headerMark} sections={workspaceNav}
+    <WorkspaceHeader title="Fusion Tracker" subtitle="润滑油中国2030战略管理平台" sections={workspaceNav}
+      account={{ name: "陈青", role: "Admin", email: "qing@example.test", businessLines: "B2B",
+        accessScope: campaigns.map(c => c.label).join("、") }}
       current={id} onNavigate={(page) => navigate?.(page as TemplateId)} />
-    {id === "dashboard" && <DashboardTemplate projects={projects} onOpenProject={(project) => setDetail({ kind: "project", project })} />}
-    {id === "ledger" && <LedgerTemplate projects={projects} onOpenGate={(project, gate) => setDetail({ kind: "gate", project, gate })} />}
-    {id === "cadence" && <CadenceTemplate items={items} onOpenItem={openItem} />}
+    {id === "dashboard" && <DashboardTemplate {...board} sector="B2B" campaignTypes={campaignTypes} onOpenProject={(project) => setDetail({ kind: "project", project })} />}
+    {id === "ledger" && <LedgerTemplate {...board} />}
+    {id === "cadence" && <CadenceTemplate {...board} />}
     {id === "intake" && <IntakeTemplate campaigns={campaigns}
       initial={miniature ? { campaignId: "supply", name: "仓配流程优化", ownerId: "a" } : undefined}
       onSubmit={(draft) => setSubmission(draft)} />}
@@ -38,12 +48,14 @@ export function Demo({ id, miniature = false, navigate }: { id: TemplateId; mini
         <div className="fusion-ui lab-detail">{detail.kind === "item" ? <>
           <ItemStatus code={detail.item.status} /><p>{detail.item.note}</p>
           <dl><dt>所属项目 / Gate</dt><dd>{detail.item.project} / {detail.item.gate}</dd>
-            <dt>负责人</dt><dd>{detail.item.owner}</dd><dt>{detail.item.dateLabel}</dt><dd>{detail.item.date}</dd></dl>
+            {detail.item.kind !== "Risk" && <><dt>负责人</dt><dd>{detail.item.owner}</dd></>}
+            <dt>{detail.item.kind === "Risk" ? "创建日期" : "截止日期"}</dt><dd>{detail.item.date}</dd>
+            {detail.item.dateChangeReason && <><dt>时间变更</dt><dd>{detail.item.dateChangeReason}</dd></>}</dl>
         </> : <>
           <GateStatus status={detail.kind === "gate" ? detail.gate.status : detail.project.status} />
           <dl><dt>核心战役</dt><dd>{detail.project.campaign.label}</dd><dt>负责人</dt>
             <dd>{detail.kind === "gate" ? detail.gate.owner : detail.project.owner}</dd>
-            {detail.kind === "gate" ? <><dt>计划结束</dt><dd>{detail.gate.planEnd || "—"}</dd></> :
+            {detail.kind === "gate" ? <><dt>阶段说明</dt><dd>{detail.gate.description || "—"}</dd><dt>计划结束</dt><dd>{detail.gate.planEnd || "—"}</dd></> :
               <><dt>一级 Gate</dt><dd>{detail.project.gates.map((gate) => gate.name).join(" / ") || "—"}</dd></>}
           </dl>
         </>}</div>

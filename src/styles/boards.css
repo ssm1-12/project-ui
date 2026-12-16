@@ -1,0 +1,107 @@
+@scope (.fusion-ui) {
+  .pf-panel, .pf-review-group {
+    min-width: 0; background: var(--fusion-surface); border: 1px solid var(--fusion-border);
+    border-radius: var(--fusion-radius); box-shadow: var(--fusion-panel-shadow); padding: 12px;
+  }
+  .pf-summary, .pf-issue-panels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  .pf-project-list { max-height: 252px; overflow-y: auto; }
+  .pf-project-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 7px 0; border-bottom: 1px solid var(--fusion-border); }
+  .pf-project-row > span:first-child { display: grid; min-width: 0; }
+  .pf-project-row small { color: var(--fusion-muted); font-size: 12px; }
+  :is(.pf-project-row, .pf-deadline) [data-slot=button] {
+    min-width: 0; height: auto; width: fit-content; padding: 0; white-space: normal;
+    text-align: start; font-size: 14px; font-weight: 650; overflow-wrap: anywhere;
+  }
+  .pf-project-row .pf-status { flex-shrink: 0; }
+  .pf-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; margin-bottom: 12px; padding: 0; list-style: none; }
+  .pf-legend li { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+  .pf-chart-groups, .pf-charts, .pf-deadlines {
+    display: grid; min-width: 0; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+  }
+  .pf-chart-groups[data-paired=true] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .pf-chart-group { min-width: 0; padding: 11px; border-radius: 11px; background: var(--fusion-field); border: 1px solid var(--fusion-border); }
+  .pf-chart-group > h3, .pf-chart header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .pf-chart-group > h3 { margin-bottom: 8px; }
+  .pf-chart-group > h3 b { font-size: 21px; }
+  .pf-chart { min-width: 0; padding: 10px 12px; background: var(--fusion-surface); border: 1px solid var(--fusion-border); border-radius: var(--fusion-control-radius); }
+  .pf-chart h4 { font-size: 15px; }
+  .pf-chart-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(78px, 30%); align-items: center; gap: 4px; }
+  .pf-issue-totals { display: grid; gap: 8px; }
+  .pf-issue-totals > div { display: grid; min-height: 60px; align-content: center; padding: 7px; font-size: 11px; line-height: 1.25; font-weight: 600; color: var(--metric-ink); border: 1px solid; border-radius: 8px; }
+  .pf-issue-totals b { font-size: 21px; }
+  .pf-deadline {
+    min-width: 0; display: grid; gap: 5px; align-content: start; padding: 10px 14px;
+    border: 1px solid var(--fusion-border); background: var(--fusion-surface); border-radius: var(--fusion-control-radius);
+  }
+  .pf-deadline > div { display: flex; flex-wrap: wrap; align-items: center; color: var(--fusion-muted); font-size: 12px; gap: 4px; overflow-wrap: anywhere; }
+  .pf-deadline > div > b { margin-left: auto; background: #fbe9eb; color: #a73541; padding: 1px 5px; border-radius: 4px; }
+  .pf-issue-panels .pf-review-group[data-kind=Risk] { box-shadow: inset 0 2px #ea7a1a, var(--fusion-panel-shadow); background: #fff7ef; }
+  .pf-issue-panels .pf-review-group[data-kind=Support] { box-shadow: inset 0 2px #d3962b, var(--fusion-panel-shadow); background: #fffbed; }
+  .pf-weekly-items { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0,1fr); }
+  .pf-weekly-items[data-all=true] { grid-template-columns: minmax(0, 52fr) minmax(0, 24fr) minmax(0, 24fr); }
+  .pf-weekly-list, .pf-review-group { scroll-margin-top: 20px; outline: none; }
+  .pf-section-title { padding-bottom: 7px; border-bottom: 1px solid var(--fusion-border); margin-bottom: 9px; gap: 5px 10px; }
+  .pf-section-title > button { margin-inline-start: auto; }
+  .pf-section-title:only-child { padding: 0; margin: 0; border: 0; }
+  .pf-section-title > button, .pf-chart header > button { background: var(--fusion-surface); border-color: var(--fusion-border); font-size: 12px; }
+  .pf-review-counts, .pf-read-mark { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #765900; }
+  .pf-review-counts { gap: 12px; }
+  .pf-review-counts b { color: var(--fusion-ink); font-variant-numeric: tabular-nums; }
+  .pf-read-mark[data-viewed=true] { color: var(--fusion-muted); }
+  .pf-action-groups { display: grid; gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pf-action-groups h4 {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 8px; font-size: 12px;
+    border: 1px solid #fecdd3; border-radius: 7px; padding: 3px 9px; background: #fff1f2; color: #be123c;
+  }
+  .pf-action-groups section + section h4 { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .pf-item-scroller { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; max-height: 230px; overflow: auto; padding: 4px; margin: -4px; }
+  .pf-item-card {
+    display: grid; grid-template-columns: minmax(0,1fr) fit-content(48%); align-items: center; gap: 4px 6px;
+    width: 100%; min-width: 0; min-height: 106px; height: auto; padding: 9px 10px;
+    border: 1px solid var(--fusion-border); border-radius: 9px; background: var(--fusion-surface);
+    text-align: start; color: var(--fusion-ink); font-weight: 400;
+  }
+  :is(.pf-item-card, .pf-deadline)[data-viewed=false] {
+    background: linear-gradient(90deg, #fffbeb, #fffef7 55%, #fff);
+    border-color: #f0d78a; border-inline-start: 4px solid #f5bf00; padding-inline-start: 7px;
+  }
+  button.pf-item-card:is(:hover, :focus-visible) { border-color: #d5ae23; }
+  .pf-item-card .pf-status { background: transparent; justify-self: end; padding: 0; font-weight: 400; }
+  .pf-item-card :where(.pf-item-context, .pf-item-owner, .pf-item-note, .pf-item-change, strong) {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fusion-muted);
+  }
+  .pf-item-card strong { font-size: 14px; color: var(--fusion-ink); font-weight: 730; }
+  .pf-item-owner { text-align: end; }
+  .pf-item-card[data-kind=Risk] strong, .pf-item-note, .pf-item-change, .pf-item-footer { grid-column: 1 / -1; }
+  .pf-item-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; font-size: 11px; color: var(--fusion-muted); }
+  .pf-item-footer b { color: white; background: var(--fusion-red); padding: 0 4px; border-radius: 4px; font-weight: 500; }
+  .pf-item-footer .pf-read-mark { margin-inline-start: auto; }
+  :scope.pf-gallery {
+    position: fixed; z-index: 61; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+    width: min(920px, calc(100vw - 28px)); max-height: 89dvh; display: flex; flex-direction: column;
+    background: var(--fusion-surface); box-shadow: var(--fusion-dialog-shadow); border-radius: var(--fusion-radius); overflow: hidden;
+  }
+  :scope.pf-gallery > header, :scope.pf-gallery > footer { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
+  :scope.pf-gallery > header { background: var(--fusion-cream); justify-content: space-between; }
+  :scope.pf-gallery > header h2 { font-size: 18px; }
+  :scope.pf-gallery > footer { justify-content: flex-end; }
+  .pf-gallery-body { overflow: auto; padding: 16px; }
+  .pf-gallery-body > input { max-width: 360px; }
+  .pf-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+  @container fusion-page (max-width: 1100px) {
+    .pf-weekly-items[data-all=true] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .pf-weekly-items .pf-review-group[data-kind=Action] { grid-column: 1 / -1; }
+  }
+  @container fusion-page (max-width: 930px) {
+    .pf-chart-groups, .pf-chart-groups[data-paired=true] { grid-template-columns: minmax(0,1fr); }
+  }
+  @container fusion-page (max-width: 660px) {
+    .pf-weekly-items[data-all=true], .pf-action-groups, .pf-issue-panels, .pf-summary { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container fusion-page (max-width: 355px) {
+    .pf-issue-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pf-chart-content { grid-template-columns: 1fr; }
+    .pf-chart-group { padding: 7px; }
+  }
+}
+.fusion-ui.pf-gallery-overlay { position: fixed; inset: 0; z-index: 60; background: #18181880; }

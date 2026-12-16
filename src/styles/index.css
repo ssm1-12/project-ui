@@ -3,6 +3,10 @@
 @import "tailwindcss/utilities.css" layer(fusion-utilities) prefix(fu) source(none);
 @import "./tokens.css";
 @import "./templates.css";
+@import "./controls.css";
+@import "./boards.css";
+@import "./intake.css";
+@import "./ledger.css";
 @source "../ui";
 
 @custom-variant dark (&:where(.fusion-ui[data-theme="dark"] *));
@@ -27,9 +31,9 @@
 }
 
 @layer fusion-base {
-  :where(.fusion-ui) { font: 14px/1.5 var(--fusion-font); color: var(--fusion-ink); }
+  :where(.fusion-ui) { font: 13px/1.5 var(--fusion-font); color: var(--fusion-ink); }
   :where(.fusion-ui, .fusion-ui *, .fusion-ui *::before, .fusion-ui *::after) { box-sizing: border-box; }
-  :where(.fusion-ui) :where(h2,h3,p,ul,figure) { margin: 0; }
+  :where(.fusion-ui) :where(h2,h3,h4,p,ul,figure) { margin: 0; }
   :where(.fusion-ui) :where(button, input, select, textarea) { font: inherit; color: inherit; }
   :where(.fusion-ui) :where(button) { background-color: transparent; }
   :where(.fusion-ui) :where(button, input, select, textarea, th, td, tr) { border: 0 solid var(--fusion-border); }
@@ -38,7 +42,6 @@
 }
 .fusion-ui :is(button,a,select,input,textarea,[tabindex="0"]):focus-visible { outline: 2px solid var(--fusion-focus); outline-offset: 3px; }
 .fusion-ui [data-slot=button][data-variant=link] { color: var(--fusion-link); text-decoration: underline; text-underline-offset: 2px; }
-.fusion-ui [data-slot=button][data-variant=add], .fusion-ui [data-slot=button][data-variant=destructive] { background: var(--fusion-red); color: #fff; }
 .fusion-ui [data-slot=button]:disabled { opacity: .55; }
 .fusion-ui select {
   min-height: 33px; max-width: 100%; padding: 4px 26px 4px 10px; background-color: var(--fusion-surface);

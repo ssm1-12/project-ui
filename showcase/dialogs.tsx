@@ -9,6 +9,10 @@ export function Modal({ title, children, close }: { title: string; children: Rea
   const content = useRef<HTMLDivElement>(null);
   return <Dialog.Portal><Dialog.Overlay className="lab-overlay" />
     <Dialog.Content className="lab-modal" ref={content} aria-describedby={undefined}
+      onKeyDown={event => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing &&
+          (event.target as Element).closest('[role="dialog"]') === event.currentTarget) close();
+      }}
       onOpenAutoFocus={(event) => {
         const input = content.current?.querySelector<HTMLInputElement>(".lab-search-field input");
         if (input) { event.preventDefault(); input.focus(); }

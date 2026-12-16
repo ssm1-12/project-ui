@@ -77,13 +77,13 @@ button:disabled { cursor: default; }
 .lab-card-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
 .lab-gallery-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dfe2d9; border-radius: 12px; background: #fff; transition: border-color 160ms, box-shadow 160ms; }
 .lab-gallery-card:hover, .lab-gallery-card:focus-within { border-color: #bdbd9d; box-shadow: 0 5px 17px #35372410; }
-.lab-thumbnail { display: flex; justify-content: center; position: relative; height: clamp(146px,13.4vw,211px); min-width: 0; overflow: hidden; border-bottom: 1px solid var(--lab-line); pointer-events: none; user-select: none; }
+.lab-thumbnail { display: flex; justify-content: center; position: relative; height: clamp(155px,16.8vw,261px); min-width: 0; overflow: hidden; border-bottom: 1px solid var(--lab-line); pointer-events: none; user-select: none; }
 .thumb-dashboard { background: #e8eee4; }
 .thumb-ledger { background: #e5ebf0; }
 .thumb-cadence { background: #eeebf1; }
 .thumb-intake { background: #f2e9dd; }
 .lab-thumb-window { position: absolute; inset: 18px 8% auto; height: 112%; overflow: hidden; border: 1px solid #0002; border-radius: 6px 6px 0 0; box-shadow: 0 6px 18px #232d261b; background: #fff; }
-.lab-thumb-content { width: 940px; transform-origin: left top; }
+.lab-thumb-content { width: 1200px; transform-origin: left top; }
 .lab-window-bar { position: relative; display: flex; align-items: center; justify-content: center; height: 29px; background: #f9faf7; color: #5d6258; font: 12px var(--lab-mono); border-bottom: 1px solid #cdd1c9; }
 .lab-window-bar > span { position: absolute; left: 12px; display: flex; gap: 4px; }
 .lab-window-bar > span svg { width: 8px; height: 8px; fill: #d0d3cb; stroke: #b9bdb4; }
@@ -141,8 +141,8 @@ button:disabled { cursor: default; }
 .lab-code > div > span { font: 11px var(--lab-mono); color: #c5cbbb; }
 .lab-code button { display: flex; align-items: center; gap: 4px; padding: 4px 6px; color: #e2e8d8; border: 1px solid #51574d; border-radius: 4px; background: transparent; font-size: 11px; }
 .lab-code pre { overflow: auto; padding: 14px; margin: 0; font: 12px/1.7 var(--lab-mono); }
-.lab-overlay { position: fixed; z-index: 8; inset: 0; background: #18201952; }
-.lab-modal { position: fixed; z-index: 9; left: 50%; top: 16%; transform: translateX(-50%); width: min(460px,calc(100% - 28px)); max-height: 77dvh; overflow: auto; padding: 18px; border-radius: 12px; background: #fff; box-shadow: 0 16px 70px #151b1733; }
+.lab-overlay { position: fixed; z-index: 88; inset: 0; background: #18201952; }
+.lab-modal { position: fixed; z-index: 89; left: 50%; top: 16%; transform: translateX(-50%); width: min(460px,calc(100% - 28px)); max-height: 77dvh; overflow: auto; padding: 18px; border-radius: 12px; background: #fff; box-shadow: 0 16px 70px #151b1733; }
 .lab-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .lab-modal-head h2 { font-size: 18px; margin: 0; }
 .lab-search-field { display: flex; gap: 8px; align-items: center; border: 1px solid #cfd4c8; border-radius: 7px; padding: 8px 10px; color: var(--lab-quiet); }
@@ -203,10 +203,16 @@ button:disabled { cursor: default; }
   .lab-swatch > div:last-child { grid-template-columns: 1fr; padding: 8px; }
   .lab-swatch code { overflow-wrap: anywhere; }
   .lab-contract, .lab-doc-panel { padding: 14px; }
-  .lab-demo > .pf-workspace-header { gap: 0 7px; padding: 0 10px; }
-  .lab-demo > .pf-workspace-header nav button { padding: 6px; font-size: 12px; }
   .lab-demo .pf-page { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 }
+
+.lab-modal:has(.lab-detail) { padding: 0; }
+.lab-modal:has(.lab-detail) .lab-modal-head {
+  margin-bottom: 0; padding: 13px 18px; border-bottom: 1px solid var(--lab-line);
+  background: linear-gradient(180deg, #fffef8, #fff7d9);
+}
+.lab-modal .lab-detail { padding: 18px; overflow-wrap: anywhere; }
+.lab-example-fields > div { min-width: 0; display: grid; gap: 4px; }

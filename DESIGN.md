@@ -1,53 +1,50 @@
 # Project Fusion 设计规范
 
-本版取材于 Project Fusion 的 V4 React 工作区，源码基线为 `977203842135a7e5c497759f5cf77bc07262c0b4`。展示站的侧栏、色卡插画和代码面板属于文档界面。产品模板沿用 Fusion Tracker 的黄色顶栏、浅灰画布、白色面板和业务状态灯。[上游源码基线](https://github.com/lukaixin/projectfusion/tree/977203842135a7e5c497759f5cf77bc07262c0b4/frontend/src)
+本版 `@project-fusion/ui 0.2.0` 从 [Project Fusion V4 工作区](https://github.com/lukaixin/projectfusion/tree/5336d27e98b2ddedb40b1e9ccb4a6c42245ec179/frontend/src) 提取，基线为 `5336d27e98b2ddedb40b1e9ccb4a6c42245ec179`，上版为 `9772038`。范围是四个现有页面模板和它们使用的公共组件。展示站的侧栏、缩略图和代码面板独立于产品模板。
 
-## 设计基础
+## 视觉基础
 
-变量在 [tokens.css](./src/styles/tokens.css) 中定义。宿主可在自己的 `.fusion-ui` 容器上覆盖品牌变量，组件工具类统一使用 `fu:` 前缀。
+[颜色变量](./src/styles/tokens.css) 作用于 `.fusion-ui`。组件工具类使用 `fu:` 前缀，模板按容器宽度改变列数。浮层使用独立的 `.fusion-ui` 根节点，若要覆盖浮层主题，请让覆盖规则匹配所有这些根节点。宿主的 body 和 html 不需要全局缩放。
 
-| 视觉决策 | 使用方式 | 对应变量 |
-| --- | --- | --- |
-| 主品牌黄 | 工作区顶栏与当前筛选选项。黑字配黄底。 | `--fusion-yellow` |
-| 工作区主操作 | 黑底黄字，用于提交、确认操作。 | `--fusion-brand-ink`、`--fusion-yellow` |
-| 新增与删除 | 红色按钮，“新增”“删除”等动词明确区分动作。删除确认由宿主流程负责。 | `--fusion-red` |
-| 可钻取记录 | 蓝色下划线链接或链接式按钮，获得焦点时显示轮廓。 | `--fusion-link`、`--fusion-focus` |
-| 信息密度 | 界面正文 14 px，辅助信息约 12 px，指标使用等宽数字。组件按可用容器宽度调整列数。 | `--fusion-font` |
-| 面板与控件 | 白色面板、浅灰画布、浅色边框。常规面板 12 px，控件 10 px，胶囊 22 px。 | `--fusion-surface`、`--fusion-canvas`、`--fusion-radius`、`--fusion-control-radius`、`--fusion-pill-radius` |
+| 视觉决策 | 用法 |
+| --- | --- |
+| 工作区顶栏 | 品牌黄 #FBCE07 配深色文字，当前页白底黑色下划线。账号按钮使用姓名首字，窄屏折叠角色与副标题。 |
+| 页面与控件 | 工作区正文 13 px，辅助信息 12 px，标题 19 至 22 px。面板圆角 12 px、控件 10 px、筛选按钮 22 px。 |
+| 操作 | 主操作黑底黄字，新增和删除统一红色，图标按钮需要可读名称。链接使用蓝色下划线，键盘焦点有 2 px 轮廓。 |
+| 指标与环图 | 卡顶用细色带区分类别，Risk 与 Support Needed 使用深浅不同的黄底。数字使用等宽数字，环图和图例共用一组记录。 |
+| 已读与未读 | 未读卡为浅黄渐变，已读为白底。眼睛图标带文字标签，打开时由宿主按用户、页面和记录标识更新。 |
+| 台账与表单 | 按项目交替底色，同一项目合并单元格；窄屏在表格内滚动。表单输入白底，正式负责人只读。 |
 
-## 两套状态语义
+## 状态与范围
 
-项目与 Gate 使用宿主提供的生效状态。普通状态允许传入模板配置的名称和颜色。自动 Delay 显示固定红灯。事项卡的状态语义由周会事项类型定义。
+项目和 Gate 直接使用宿主提供的生效状态。普通状态可传入自定义显示名和颜色，筛选始终比较状态码。Delayed 使用固定红灯。库内不重算项目状态，不推断用户的授权范围。
 
-| 语义码 | 项目 / Gate 默认灯色 | 事项灯色 |
-| --- | --- | --- |
-| Not Started | 灰 | — |
-| On Track | 绿 | 绿 |
-| Need Attention | 黄 | 黄 |
-| Delay | 红 | — |
-| Pause | 灰 | 红 |
-| Completed | 蓝 | 蓝 |
-| Stopped | 灰 | 灰 |
+| 使用位置 | 允许的标准状态 |
+| --- | --- |
+| 项目、Gate | Not Started 灰、On Track 绿、Need Attention 黄、Delayed 红、Pause 灰、Stopped 灰、Completed 蓝 |
+| Action、Support | Not Started 灰、In Progress 绿、Finished 蓝、Delayed 红 |
+| Risk | At Risk 黄、Resolved 蓝 |
 
-状态旁保留文字。灯色、数字、项目 ID 和阶段 ID 分别传递。看板按项目 ID 去重，环图和明细共用当前筛选。Gate 的自动超期及项目汇总由业务侧根据生效规则计算。时间基准、模板版本和权限范围一并由宿主确定。[V4 状态契约](https://github.com/lukaixin/projectfusion/blob/977203842135a7e5c497759f5cf77bc07262c0b4/backend/API_CONTRACT.md)
+- **总体战略进展** 按项目 ID 去重，剔除非战略、暂停、停止的项目。展示站按战役 ID 与类型成对限定范围，接入时用 `campaignTypes` 提供这份可见清单。Compass 和 Cost Saving 归入 Winning Portfolio，渠道显示为 Channel Excellence。Completed 在图例末尾。Delayed 只计算汇总状态为 Delayed 且有已确认超期日期的末级 Gate 所属项目。Risk 和 Support Needed 只计算升级至 LLT 的未关闭事项涉及的项目，同一项目的多条记录在明细逐条显示。
+- **项目列表** 默认选择 On Track、Need Attention、Delayed。只以末级 Gate 作为阶段筛选项。台账统计所有未关闭事项，包括下周到期或没有日期的行动。0 条禁用，1 条直开，多条分页，每页 6 条。
+- **Cadence 周会** 顶部卡固定统计当前类型的可见项目。In Progress 包含 On Track、Need Attention 和 Delayed，联动筛选只选前两类 Gate。This Week's Focus 取本周有 Gate 开始或结束的非 Delayed 项目，父级日期可命中子级。No Updates in 7 Days 包含最近活动已满七天及无活动日期的项目。周会默认还勾选 Pause。手动调整下方条件会解除卡片联动，不影响上方计数与事项栏。
+- **周会事项** 展示未关闭的 Risk 和 Support，Action 只展示已逾期及今天到本周日到期的记录。周一为一周起点，默认按北京时间取今天。按项目、Gate、事项的 ID 组合区分记录，名称仅用于展示。风险显示创建日期，行动与支持显示负责人、截止日期及可选的改期原因。
+- **项目建档** 战役限定候选人，切换战役时清空 Sub-project Owner。Initiative Owner 来自所选战役。提交成功前保留输入，失败时允许重试。
 
-## 复用路径
+## 复用来源
 
-| 模板库资产 | 上游位置，相对 frontend/src | 接入要点 |
-| --- | --- | --- |
-| 基础控件、颜色、字体 | `components/ui/`、`index.css` | 复用 shadcn 的组件结构、变体、Radix Slot 和无障碍属性，应用只需加载预编译 CSS。 |
-| WorkspaceHeader | `app/v4/WorkspaceFrame.tsx`、`app/v4/native.css` | 当前导航项由宿主路由传入，末端插槽用于账号或工具。 |
-| ChoiceButtons | `components/business/choice-buttons.tsx` | 用真实按钮和 aria-pressed 标明选择，变化通过回调传出。 |
-| MetricCards 与 StatusRing | `features/v4-boards/BoardMetricCards.tsx`、`StatusRing.tsx` | 指标可以只读或可点击。环图按一组数量生成扇区、图例和总数。 |
-| GateStatus 与 ItemStatus | `app/v4/lights.ts`、`features/v4-boards/BoardItemStatus.tsx` | 项目和事项分别调用对应状态组件，GateState 可附带 display label 与色值。 |
-| DashboardTemplate | `features/v4-boards/Boards.tsx` | 战役筛选、指标卡与明细联动。 |
-| LedgerTemplate | `features/v4-portfolio/Ledger.tsx` | TanStack Table 组织行数据，shadcn Table 展示。子项目单元格跨行，子 Gate 保留层级，窄屏在表格内部横向滚动。 |
-| ReviewItemCard 与 CadenceTemplate | `features/v4-boards/CadenceItems.tsx`、`BoardItemCard.tsx` | 先展示项目与 Gate 上下文，再呈现事项、状态、责任人和阅读记录。 |
-| IntakeTemplate | `features/v4-intake/NativeIntake.tsx`、`Fields.tsx`、`PeoplePicker.tsx` | 提取在线建项中的项目归属、负责人和目标字段。切换战役清除之前的负责人，提交失败可继续编辑。 |
+以下路径相对上游 `frontend/src/`，接入示例见 [examples](./examples)。
 
-## 接入与扩展
+| 本库资产 | 上游依据 |
+| --- | --- |
+| Button、Input、Textarea、Card、Table、品牌变量 | `components/ui/`、`index.css` |
+| WorkspaceHeader | `app/v4/WorkspaceFrame.tsx`、`app/v4/native.css` |
+| PersonPicker、SearchablePick、ChoiceButtons | `components/business/person-picker.tsx`、`searchable-pick.tsx`、`choice-buttons.tsx` |
+| GateStatus、ItemStatus | `app/v4/lights.ts`、`app/v4/model.ts`、`features/v4-boards/BoardItemStatus.tsx` |
+| MetricCards、StatusRing、ReviewItemCard、ReviewGallery | `features/v4-boards/` 内的 BoardMetricCards、StatusRing、BoardItemCard、BoardReviewHeader、CadenceItemGallery |
+| DashboardTemplate | `features/v4-boards/Boards.tsx`、`DashboardGallery.tsx`、`DashboardDeadlineCards.tsx` |
+| LedgerTemplate | `features/v4-portfolio/Ledger.tsx`、`ProjectFilters.tsx`、`ledger-filters.ts` |
+| CadenceTemplate | `features/v4-boards/Boards.tsx`、`CadenceProjectCounts.tsx`、`CadenceItems.tsx`、`review.ts` |
+| IntakeTemplate | `features/v4-intake/NativeIntake.tsx`、`Fields.tsx`、`PeoplePicker.tsx` |
 
-1. 先从 [公开入口](./src/index.ts) 查找现成模板、业务组件或基础控件。对照 [examples](./examples) 确认必需的属性和回调。
-2. 接入方把已授权的数据映射成公开类型。对象用稳定 ID 标识，项目状态由业务服务传入，日期按宿主的业务日历解释。
-3. 新增通用样式时，先检查 tokens，再核对组件在键盘导航、空数据、长文本和窄容器下的表现。全局品牌调整在 tokens 中实现。
-4. 增加可复用资产时，同时更新公开入口、一个可操作的示例以及此处的上游映射。生产应用与模板库可以按各自发布节奏更新。
+保留了模板库的战役筛选、事项分类与仅看未读开关。四个模板使用统一的简化数据模型，宿主映射已授权数据，负责路由、版本冲突、状态计算和持久化。上游的后台管理、邮件规则、登录、Excel 导入以及各项目类型的专用全量字段不随组件库交付。

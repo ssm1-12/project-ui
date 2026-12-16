@@ -18,7 +18,7 @@ function Thumbnail({ id }: { id: TemplateId }) {
   useEffect(() => {
     if (!frame.current) return;
     const outer = frame.current;
-    const fit = () => setScale((outer.clientWidth - 2) / 940);
+    const fit = () => setScale((outer.clientWidth - 2) / 1200);
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(outer);

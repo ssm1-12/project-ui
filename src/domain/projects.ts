@@ -8,3 +8,7 @@ export function distinctProjects(projects: readonly PortfolioProject[]) {
     return true;
   });
 }
+
+export function projectType(type?: string) {
+  return type === "渠道" ? "Channel Excellence" : type ?? "";
+}

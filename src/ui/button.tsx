@@ -1,14 +1,17 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Slot } from "radix-ui"
+import { Slot, Tooltip } from "radix-ui"
+
+const redButtonStyle = "fu:bg-(--fusion-red) fu:text-white fu:focus-visible:border-destructive/40 fu:focus-visible:ring-destructive/20 fu:dark:focus-visible:ring-destructive/40"
 
 const buttonVariants = cva(
   "fu:group/button fu:inline-flex fu:shrink-0 fu:items-center fu:justify-center fu:rounded-lg fu:border fu:border-transparent fu:bg-clip-padding fu:text-sm fu:font-medium fu:whitespace-nowrap fu:transition-all fu:outline-none fu:select-none fu:focus-visible:border-ring fu:focus-visible:ring-3 fu:focus-visible:ring-ring/50 fu:active:not-aria-[haspopup]:translate-y-px fu:disabled:pointer-events-none fu:disabled:opacity-50 fu:aria-invalid:border-destructive fu:aria-invalid:ring-3 fu:aria-invalid:ring-destructive/20 fu:dark:aria-invalid:border-destructive/50 fu:dark:aria-invalid:ring-destructive/40 fu:[&_svg]:pointer-events-none fu:[&_svg]:shrink-0 fu:[&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        add: "fu:bg-(--fusion-red) fu:text-white fu:hover:bg-destructive",
+        red: redButtonStyle,
+        add: redButtonStyle,
         "workspace-primary": "fu:bg-(--fusion-brand-ink) fu:text-(--fusion-yellow) fu:hover:bg-black",
         default: "fu:bg-primary fu:text-primary-foreground fu:hover:bg-primary/80",
         outline:
@@ -17,8 +20,7 @@ const buttonVariants = cva(
           "fu:bg-secondary fu:text-secondary-foreground fu:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] fu:aria-expanded:bg-secondary fu:aria-expanded:text-secondary-foreground",
         ghost:
           "fu:hover:bg-muted fu:hover:text-foreground fu:aria-expanded:bg-muted fu:aria-expanded:text-foreground fu:dark:hover:bg-muted/50",
-        destructive:
-          "fu:bg-destructive fu:text-white fu:hover:bg-destructive/90 fu:focus-visible:border-destructive/40 fu:focus-visible:ring-destructive/20 fu:dark:focus-visible:ring-destructive/40",
+        destructive: redButtonStyle,
         link: "fu:text-foreground fu:underline-offset-4 fu:hover:underline",
       },
       size: {
@@ -42,26 +44,62 @@ const buttonVariants = cva(
   }
 )
 
+function buttonText(children: React.ReactNode): string {
+  return React.Children.toArray(children).map((child) => {
+    if (typeof child === "string" || typeof child === "number") return String(child).trim()
+    if (!React.isValidElement<React.HTMLAttributes<HTMLElement>>(child)) return ""
+    if (child.props["aria-hidden"] === true || child.props["aria-hidden"] === "true") return ""
+    return buttonText(child.props.children)
+  }).filter(Boolean).join(" ")
+}
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  children,
+  disabled,
+  title,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
+  const red = variant === "red" || variant === "add" || variant === "destructive"
+  const label = red ? title?.trim() || props["aria-label"]?.trim() || buttonText(children) : undefined
+  // Keep server markup consistent with modern browsers. Older clients retain the native title.
+  const tooltip = typeof window === "undefined" || typeof ResizeObserver !== "undefined" ? label : undefined
 
-  return (
+  const button = (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled}
+      title={tooltip ? undefined : label || title}
       {...props}
-    />
+    >
+      {children}
+    </Comp>
+  )
+  if (!tooltip) return button
+  return (
+    <Tooltip.Provider delayDuration={250}>
+      <Tooltip.Root>
+        <Tooltip.Trigger asChild>
+          <span className="pf-button-trigger" tabIndex={disabled ? 0 : undefined}>{button}</span>
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content className="fusion-ui pf-button-tooltip" side="top" sideOffset={6} collisionPadding={8}>
+            {tooltip}
+            <Tooltip.Arrow />
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </Tooltip.Provider>
   )
 }
 

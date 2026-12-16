@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Dialog } from "radix-ui";
@@ -47,7 +48,7 @@ function App() {
     <a className="lab-skip" href="#main-content" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>跳转到内容</a>
     <aside className="lab-sidebar"><Brand /><button className="lab-search-trigger" onClick={() => setDialog("search")}>
       <Search size={15} /><span>搜索资产</span><kbd>{/Mac/i.test(navigator.platform) ? "⌘" : "Ctrl"} K</kbd></button>
-      <Navigation page={page} /><div className="lab-release"><span className="lab-release-mark" />本地组件库 <code>v0.1.0</code></div>
+      <Navigation page={page} /><div className="lab-release"><span className="lab-release-mark" />本地组件库 <code>v{version}</code></div>
     </aside>
     <div className="lab-frame"><header className="lab-topbar">
       <button className="lab-mobile-menu lab-icon-button" onClick={() => setDialog("nav")} aria-label="打开导航"><Menu size={20} /></button>
